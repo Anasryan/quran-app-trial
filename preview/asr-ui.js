@@ -105,12 +105,39 @@ function micAr(e) {
     return 'الميكروفون مشغول بتطبيق تاني. اقفل أي تطبيق بيسجّل أو بيتكلم، وجرّب تاني.';
   if (n === 'NotSupportedError')
     return 'المتصفح مش بيدعم التسجيل بالطريقة اللي محتاجينها. جرّب Chrome أو Safari محدّث.';
-  return 'مش عارفين نفتح الميكروفون' + (e && e.message ? ' (' + e.message + ')' : '') + '.';
+  try { console.warn('[mic]', (e && e.name) || '', (e && e.message) || e); } catch (_) {}
+  return 'مش عارفين نفتح الميكروفون على الجهاز ده. اقفل التطبيق وافتحه تاني، ولو كرّر جرّب متصفح تاني.';
 }
 
-function makeCtx() {
-  try { return new AudioContext({ sampleRate: 16000 }); }
+// سياق واحد بس للتسجيل، وبيتعمل بمعدل الميكروفون نفسه.
+// لو عملناه بـ16000 والستريم شغّال 48000، كروم بيرفض يوصّل الاتنين
+// (AudioNodes from AudioContexts with different sample-rate). التحويل لـ16000 بعد التسجيل.
+let audioCtx = null;
+
+function makeCtx(rate) {
+  try { return rate ? new AudioContext({ sampleRate: rate }) : new AudioContext(); }
   catch (_) { return new AudioContext(); }
+}
+
+function streamRate(stream) {
+  try {
+    const t = stream && stream.getAudioTracks && stream.getAudioTracks()[0];
+    const v = t && t.getSettings ? t.getSettings().sampleRate : 0;
+    return v || 0;
+  } catch (_) { return 0; }
+}
+
+async function getCtx(stream, reuse) {
+  const want = streamRate(stream);
+  if (reuse && audioCtx && audioCtx.state !== 'closed' && (!want || audioCtx.sampleRate === want)) {
+    await ensureRunning(audioCtx);
+    return audioCtx;
+  }
+  if (audioCtx && audioCtx.state !== 'closed') { try { await audioCtx.close(); } catch (_) {} audioCtx = null; }
+  const ctx = makeCtx(want);
+  audioCtx = ctx;
+  await ensureRunning(ctx);
+  return ctx;
 }
 
 async function ensureRunning(ctx) {
@@ -127,7 +154,10 @@ async function checkMic(preCtx) {
     stream = await navigator.mediaDevices.getUserMedia({
       audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false }
     });
-    if (!ctx) ctx = makeCtx();
+    if (!ctx) {
+      try { ctx = await getCtx(stream, false); }
+      catch (e) { if (strict) throw e; return { unknown: true, at: Date.now() }; }
+    }
     try { await ensureRunning(ctx); }
     catch (e) { if (strict) throw e; return { unknown: true, at: Date.now() }; }
     src = ctx.createMediaStreamSource(stream);
@@ -162,7 +192,7 @@ async function checkMic(preCtx) {
   } finally {
     try { if (proc) proc.disconnect(); if (src) src.disconnect(); } catch (_) {}
     try { if (stream) stream.getTracks().forEach((x) => x.stop()); } catch (_) {}
-    if (!preCtx) { try { if (ctx) await ctx.close(); } catch (_) {} }
+    if (!preCtx && ctx && ctx !== audioCtx) { try { await ctx.close(); } catch (_) {} }
   }
 }
 
@@ -194,7 +224,12 @@ async function startRecording(opts) {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false }
   });
-  const ctx = opts.ctx || makeCtx();
+  let ctx = opts.ctx || null;
+  try { ctx = await getCtx(stream, !!opts.ctx); }
+  catch (e) {
+    try { stream.getTracks().forEach((x) => x.stop()); } catch (_) {}
+    throw e;
+  }
   try { await ensureRunning(ctx); }
   catch (e) {
     try { stream.getTracks().forEach((x) => x.stop()); } catch (_) {}
@@ -214,7 +249,7 @@ async function startRecording(opts) {
       try { proc.disconnect(); src.disconnect(); } catch (_) {}
       stream.getTracks().forEach((t) => t.stop());
       const sr = ctx.sampleRate;
-      try { await ctx.close(); } catch (_) {}
+      if (ctx !== audioCtx) { try { await ctx.close(); } catch (_) {} }
       let n = 0;
       chunks.forEach((c) => { n += c.length; });
       const all = new Float32Array(n);
@@ -646,7 +681,7 @@ async function beginRecord(btn) {
     : null;
   let ctx = null;
   try { ctx = makeCtx(); }
-  catch (e) { micState = { err: micAr(e), at: Date.now() }; status('الميكروفون مش شغال'); return; }
+  catch (e) { ctx = null; }
   try {
     btn.textContent = 'بنستعد…';
     // السياق بيتعمل جوه الضغطة نفسها، وبعدين بنستنى يبقى شغّال قبل ما نوصّل الصوت
