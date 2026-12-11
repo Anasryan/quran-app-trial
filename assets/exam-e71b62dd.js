@@ -1,4 +1,4 @@
-const MAP={1:()=>import("./ex1-36fd28f2.js")};
+const MAP={1:()=>import("./ex1-36fd28f2.js"),2:()=>import("./ex2-7225c3fb.js"),3:()=>import("./ex3-a257f5e4.js")};
 const K="التجويد بيتاخد بالتلقي على شيخ. الشرح هنا للتقريب والمتابعة، ومش بديل عن التلقي والمشافهة.";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const num=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
