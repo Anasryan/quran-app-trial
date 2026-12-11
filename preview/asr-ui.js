@@ -126,6 +126,39 @@ function micAr(e) {
 // (AudioNodes from AudioContexts with different sample-rate). التحويل لـ16000 بعد التسجيل.
 let audioCtx = null;
 
+/* ---------- عدّادات التشخيص: بتظهر بس لما العنوان فيه diag=1 ----------
+   الهدف: نعرف الصوت بيروح فين قبل الموديل. نداءات الميكروفون، العينات،
+   أطول فراغ بين نداءين (علامة إن الخيط الرئيسي مشغول)، وتحويل المعدل،
+   وتغطية التقطيع. */
+const DIAG = { on:false, cb:0, frames:0, sec:0, maxGap:0, gaps100:0, lastT:0,
+  recSamples:0, recRate:0, resIn:0, resOut:0, segs:0, covered:0, total:0, box:null, timer:null };
+try { DIAG.on = /[?&#]diag=1/.test(location.href) || localStorage.getItem('asr.diag') === '1'; } catch (_) {}
+function diagBox() {
+  if (!DIAG.on) return null;
+  if (DIAG.box && document.body.contains(DIAG.box)) return DIAG.box;
+  const d = document.createElement('div');
+  d.id = 'asr-diag';
+  d.dir = 'rtl';
+  d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;background:#111d;color:#fff;font:11px/1.5 system-ui;padding:6px 8px;border-radius:8px;max-width:70vw;white-space:pre-wrap;pointer-events:none';
+  document.body.appendChild(d);
+  DIAG.box = d;
+  return d;
+}
+function diagPaint() {
+  const b = diagBox(); if (!b) return;
+  const k = (n) => (Math.round(n * 10) / 10).toString();
+  const cov = DIAG.total ? Math.round((DIAG.covered / DIAG.total) * 100) : 0;
+  b.textContent =
+    'تسجيل: ' + DIAG.cb + ' نداء · ' + DIAG.frames + ' عينة · ' + k(DIAG.sec) + 'ث\n' +
+    'أطول فراغ: ' + Math.round(DIAG.maxGap) + 'مث · فراغات>100مث: ' + DIAG.gaps100 + '\n' +
+    'تحويل: ' + DIAG.recSamples + ' → ' + DIAG.resOut + '\n' +
+    'تقطيع: ' + DIAG.segs + ' مقطع · مغطى ' + cov + '% · ضايع ' + k(DIAG.total ? (DIAG.total - DIAG.covered) / 16000 : 0) + 'ث';
+}
+function diagStart() {
+  if (!DIAG.on || DIAG.timer) return;
+  DIAG.timer = setInterval(diagPaint, 500);
+}
+
 function makeCtx(rate) {
   try { return rate ? new AudioContext({ sampleRate: rate }) : new AudioContext(); }
   catch (_) { return new AudioContext(); }
@@ -267,11 +300,18 @@ async function startRecording(opts) {
       const all = new Float32Array(n);
       let o = 0;
       chunks.forEach((c) => { all.set(c, o); o += c.length; });
+      if (DIAG.on) { DIAG.recSamples = all.length; DIAG.recRate = sr; }
       return { samples: all, sampleRate: sr };
     }
   };
   proc.onaudioprocess = (e) => {
     const d = e.inputBuffer.getChannelData(0);
+    if (DIAG.on) {
+      DIAG.cb++; DIAG.frames += d.length;
+      const now = ctx.currentTime;
+      if (DIAG.lastT) { const g = (now - DIAG.lastT) * 1000; if (g > DIAG.maxGap) DIAG.maxGap = g; if (g > 100) DIAG.gaps100++; }
+      DIAG.lastT = now; DIAG.sec = now; diagStart();
+    }
     chunks.push(new Float32Array(d));
     frames += d.length;
     const sec = frames / ctx.sampleRate;
@@ -431,6 +471,11 @@ function planSegments(audio, sr) {
 /* تفريغ مقطّع: كل مقطع لوحده، والنتايج بترجع بالترتيب مع حدودها. */
 async function transcribeSegments(audio, sr, onStep) {
   const plan = planSegments(audio, sr);
+  if (DIAG.on) {
+    DIAG.segs = plan.length; DIAG.total = audio.length;
+    DIAG.covered = plan.reduce((t, p) => t + (p[1] - p[0]), 0);
+    diagPaint();
+  }
   if (!plan.length) return { segs: [], text: '', plan };
   const segs = [];
   for (let i = 0; i < plan.length; i++) {
@@ -757,6 +802,7 @@ async function finishRecord(btn) {
       : { peak: pk, at: Date.now() };
     paintMic();
     const audio = resample(samples, sampleRate, 16000);
+    if (DIAG.on) { DIAG.resIn = samples.length; DIAG.resOut = audio.length; diagPaint(); }
     status('بنفرّغ ' + (audio.length / 16000).toFixed(1) + ' ثانية…');
     const t0 = performance.now();
     if (mode === 'ayah') {
@@ -903,6 +949,25 @@ function build() {
   document.head.appendChild(style);
 
   fab = h('<button class="asr-fab" type="button">🎤 سمّع بالصوت</button>');
+  // ضغطة طويلة على الزرار بتشغّل عدّادات التشخيص أو تقفلها، وتفضل محفوظة على الجهاز
+  let lpTimer = null;
+  const lpOn = () => {
+    lpTimer = setTimeout(() => {
+      try {
+        const now = localStorage.getItem('asr.diag') === '1';
+        localStorage.setItem('asr.diag', now ? '0' : '1');
+        DIAG.on = !now;
+        if (DIAG.on) { diagStart(); diagPaint(); }
+        else if (DIAG.box) { DIAG.box.remove(); DIAG.box = null; }
+        const t = fab.textContent;
+        fab.textContent = DIAG.on ? 'تشخيص: شغّال' : 'تشخيص: مقفول';
+        setTimeout(() => { fab.textContent = t; }, 1500);
+      } catch (_) {}
+    }, 600);
+  };
+  const lpOff = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } };
+  fab.addEventListener('pointerdown', lpOn);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => fab.addEventListener(ev, lpOff));
   panel = h('<div class="asr-panel"><button class="asr-close" type="button" aria-label="إغلاق">✕</button><h4>التسميع بالصوت</h4><div class="asr-body"></div><div class="asr-status"></div></div>');
   document.body.appendChild(fab);
   document.body.appendChild(panel);
