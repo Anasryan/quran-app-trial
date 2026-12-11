@@ -3,7 +3,7 @@
    (الملف الأصلي) من غير ما ياخد نسخة تانية منه. */
 const BASE = new URL('./', self.location).pathname;      // /quran-app/preview/ أو /preview/
 const PARENT = BASE.replace(/preview\/$/, '');           // /quran-app/ أو /
-const CACHE = 'preview-v20';
+const CACHE = 'preview-v21';
 
 const SHELL = [
   'index.html',
