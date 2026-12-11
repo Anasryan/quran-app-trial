@@ -88,37 +88,85 @@ function peakRms(d) {
   return { peak, rms: Math.sqrt(s / Math.max(1, d.length)) };
 }
 
-async function checkMic() {
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-  });
-  const ctx = new AudioContext({ sampleRate: 16000 });
-  const src = ctx.createMediaStreamSource(stream);
-  const proc = ctx.createScriptProcessor(4096, 1, 1);
-  let peak = 0, sum = 0, n = 0, frames = 0, clipped = 0;
-  const done = new Promise((res) => {
-    proc.onaudioprocess = (e) => {
-      const d = e.inputBuffer.getChannelData(0);
-      const st = peakRms(d);
-      if (st.peak > peak) peak = st.peak;
-      if (st.peak >= MIC.clip) clipped++;
-      sum += st.rms * st.rms * d.length; n += d.length;
-      frames += d.length;
-      if (frames >= ctx.sampleRate * MIC.secs) res();
-    };
-  });
-  src.connect(proc);
-  proc.connect(ctx.destination);
-  await done;
-  try { proc.disconnect(); src.disconnect(); } catch (_) {}
-  stream.getTracks().forEach((t) => t.stop());
-  try { await ctx.close(); } catch (_) {}
-  return { peak, rms: Math.sqrt(sum / Math.max(1, n)), clipped: clipped > 0, at: Date.now() };
+/* --- فتح الميكروفون: سياق صوت لازم يكون شغّال، وإلا مفيش صوت بيوصل خالص --- */
+function micErr(code, tail) { const e = new Error(tail || code); e.micCode = code; return e; }
+
+function micAr(e) {
+  const code = e && e.micCode;
+  if (code === 'ctx') return 'الميكروفون اتفتح بس الصوت مش بيوصل للتطبيق. اقفل الصفحة وافتحها تاني، ولو كرّر جرّب متصفح تاني.';
+  const n = (e && e.name) || '';
+  if (n === 'NotAllowedError' || n === 'SecurityError')
+    return 'المتصفح رافض إذن الميكروفون. دوس على علامة القفل جنب العنوان، خلّي الميكروفون «مسموح»، وبعدين جرّب تاني.';
+  if (n === 'NotFoundError' || n === 'OverconstrainedError')
+    return 'مفيش ميكروفون متاح على الجهاز.';
+  if (n === 'NotReadableError' || n === 'AbortError')
+    return 'الميكروفون مشغول بتطبيق تاني. اقفل أي تطبيق بيسجّل أو بيتكلم، وجرّب تاني.';
+  if (n === 'NotSupportedError')
+    return 'المتصفح مش بيدعم التسجيل بالطريقة اللي محتاجينها. جرّب Chrome أو Safari محدّث.';
+  return 'مش عارفين نفتح الميكروفون' + (e && e.message ? ' (' + e.message + ')' : '') + '.';
+}
+
+function makeCtx() {
+  try { return new AudioContext({ sampleRate: 16000 }); }
+  catch (_) { return new AudioContext(); }
+}
+
+async function ensureRunning(ctx) {
+  if (!ctx) return;
+  if (ctx.state === 'running') return;
+  try { await ctx.resume(); } catch (_) {}
+  if (ctx.state !== 'running') throw micErr('ctx');
+}
+
+async function checkMic(preCtx) {
+  const strict = !!preCtx;
+  let stream = null, ctx = preCtx || null, proc = null, src = null;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    });
+    if (!ctx) ctx = makeCtx();
+    try { await ensureRunning(ctx); }
+    catch (e) { if (strict) throw e; return { unknown: true, at: Date.now() }; }
+    src = ctx.createMediaStreamSource(stream);
+    proc = ctx.createScriptProcessor(4096, 1, 1);
+    let peak = 0, sum = 0, n = 0, frames = 0, clipped = 0;
+    const done = new Promise((res) => {
+      proc.onaudioprocess = (e) => {
+        const d = e.inputBuffer.getChannelData(0);
+        const st = peakRms(d);
+        if (st.peak > peak) peak = st.peak;
+        if (st.peak >= MIC.clip) clipped++;
+        sum += st.rms * st.rms * d.length; n += d.length;
+        frames += d.length;
+        if (frames >= ctx.sampleRate * MIC.secs) res(true);
+      };
+    });
+    src.connect(proc);
+    proc.connect(ctx.destination);
+    let t = null;
+    const watchdog = new Promise((res) => { t = setTimeout(() => res(false), Math.round(MIC.secs * 1000) + 3000); });
+    const ok = await Promise.race([done, watchdog]);
+    clearTimeout(t);
+    if (!ok) { if (strict) throw micErr('ctx'); return { unknown: true, at: Date.now() }; }
+    return { peak, rms: Math.sqrt(sum / Math.max(1, n)), clipped: clipped > 0, at: Date.now() };
+  } catch (e) {
+    if (strict || (e && e.name && e.name !== 'NotAllowedError' && e.name !== 'SecurityError')) {
+      if (e && e.name === 'NotAllowedError') throw e;
+      if (strict) throw e;
+    }
+    throw e;
+  } finally {
+    try { if (proc) proc.disconnect(); if (src) src.disconnect(); } catch (_) {}
+    try { if (stream) stream.getTracks().forEach((x) => x.stop()); } catch (_) {}
+    if (!preCtx) { try { if (ctx) await ctx.close(); } catch (_) {} }
+  }
 }
 
 function micVerdict(c) {
   if (!c) return { kind: 'none', text: '' };
-  if (c.err) return { kind: 'err', text: 'ما قدرناش نفتح الميكروفون: ' + c.err };
+  if (c.err) return { kind: 'err', text: 'ما قدرناش نفتح الميكروفون. ' + c.err };
+  if (c.unknown) return { kind: 'none', text: 'هنقيس مستوى الصوت أول ما تبدأ التسجيل.' };
   if (c.clipped) return { kind: 'clip', text: 'الصوت عالي جدًا وبيقصّ عند آخره. بعد شوية عن الميكروفون أو وطّي صوتك، وبعدين اقرأ.' };
   if (c.peak < MIC.quiet) return { kind: 'quiet', text: 'الصوت واطي أوي. قرّب من الميكروفون شوية، وبعدين اقرأ.' };
   if (c.peak > 0.6) return { kind: 'hot', text: 'الصوت عالي بس مش بيقصّ. لو بعدت شوية عن الميكروفون يبقى أحسن.' };
@@ -131,7 +179,13 @@ async function startRecording(opts) {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false }
   });
-  const ctx = new AudioContext({ sampleRate: 16000 });
+  const ctx = opts.ctx || makeCtx();
+  try { await ensureRunning(ctx); }
+  catch (e) {
+    try { stream.getTracks().forEach((x) => x.stop()); } catch (_) {}
+    try { await ctx.close(); } catch (_) {}
+    throw e;
+  }
   const src = ctx.createMediaStreamSource(stream);
   const proc = ctx.createScriptProcessor(4096, 1, 1);
   const chunks = [];
@@ -173,6 +227,18 @@ async function startRecording(opts) {
   };
   src.connect(proc);
   proc.connect(ctx.destination);
+  // لو مفيش ولا فريم صوت وصل في أول ١.٥ ثانية، يبقى السياق مش شغّال: نرمي خطأ واضح بدل ما الشاشة تفضل «بنسجّل…»
+  let tick = null;
+  const firstFrame = await new Promise((res) => {
+    tick = setInterval(() => { if (frames > 0) { clearInterval(tick); tick = null; res(true); } }, 40);
+    setTimeout(() => { if (tick) { clearInterval(tick); tick = null; res(false); } }, 1500);
+  });
+  if (!firstFrame) {
+    try { proc.disconnect(); src.disconnect(); } catch (_) {}
+    try { stream.getTracks().forEach((x) => x.stop()); } catch (_) {}
+    try { await ctx.close(); } catch (_) {}
+    throw micErr('ctx');
+  }
   return rec;
 }
 
@@ -519,7 +585,7 @@ async function render() {
     micChecking = true;
     checkMic()
       .then((c) => { micState = c; })
-      .catch((e) => { micState = { err: e.message, at: Date.now() }; })
+      .catch((e) => { micState = { err: micAr(e), at: Date.now() }; })
       .then(() => { micChecking = false; render(); });
   }
 }
@@ -538,7 +604,10 @@ function micBlock() {
     if (busy) return;
     micState = null;
     paint();
-    try { micState = await checkMic(); } catch (e) { micState = { err: e.message, at: Date.now() }; }
+    let c = null;
+    try { c = makeCtx(); } catch (_) { c = null; }
+    try { micState = await checkMic(c); }
+    catch (e) { micState = { err: micAr(e), at: Date.now() }; }
     paint();
   };
   box.appendChild(line);
@@ -559,9 +628,15 @@ async function beginRecord(btn) {
   const autoStop = ayahMode && ay
     ? { silenceSec: 1.4, minSec: 0.7, maxSec: Math.max(4, Math.min(25, ay.words.length * 2 + 2.5)) }
     : null;
+  let ctx = null;
+  try { ctx = makeCtx(); }
+  catch (e) { micState = { err: micAr(e), at: Date.now() }; status('الميكروفون مش شغال'); return; }
   try {
     btn.textContent = 'بنستعد…';
+    // السياق بيتعمل جوه الضغطة نفسها، وبعدين بنستنى يبقى شغّال قبل ما نوصّل الصوت
+    if (ctx.state !== 'running') { try { await ctx.resume(); } catch (_) {} }
     recorder = await startRecording({
+      ctx,
       onTick: (sec) => { status('بنسجّل… ' + sec.toFixed(1) + ' ثانية'); },
       onLevel: (st, sec, pk) => {
         if (pk >= MIC.clip) status('الصوت بيقصّ — بعد شوية عن الميكروفون (' + sec.toFixed(1) + ' ثانية)');
@@ -575,7 +650,10 @@ async function beginRecord(btn) {
   } catch (e) {
     recorder = null;
     btn.textContent = ayahMode ? 'ابدأ تسجيل الآية' : 'ابدأ التسجيل المتصل';
-    status('الميكروفون مش متاح: ' + e.message);
+    const msg = micAr(e);
+    micState = { err: msg, at: Date.now() };
+    status('الميكروفون مش شغال');
+    try { await render(); status('الميكروفون مش شغال'); } catch (_) {}
   }
 }
 
@@ -589,6 +667,7 @@ async function finishRecord(btn) {
     const { samples, sampleRate } = await recorder.stop();
     recorder = null;
     btn.classList.remove('rec');
+    if (!samples.length) throw new Error('مفيش صوت اتسجل خالص. اتأكد إن الميكروفون مسموح وجرّب تاني.');
     if (samples.length < sampleRate * 0.4) throw new Error('التسجيل قصير جدًا');
     const audio = resample(samples, sampleRate, 16000);
     status('بنفرّغ ' + (audio.length / 16000).toFixed(1) + ' ثانية…');
