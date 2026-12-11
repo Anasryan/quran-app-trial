@@ -19,6 +19,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Plex Arabic",system-ui,-
 .hd h1{margin:0;font-size:19px;font-weight:600}
 .hd small{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:3px;font-weight:400}
 .tile{display:block;width:100%;text-align:right;border:0;cursor:pointer;font-family:inherit;background:linear-gradient(160deg,#245843,#16382c);color:#f3eddf;border-radius:20px;padding:18px 18px 16px;margin:0 0 14px;box-shadow:0 8px 20px -12px rgba(31,74,60,.6)}
+.tkh{font-size:11.5px;line-height:1.6;color:var(--muted,#7a7266);margin:6px 0 0;padding-inline-start:2px}
 .parts{margin:6px 0 0;padding:8px 10px;border-right:3px solid var(--gold-soft);background:var(--bg-soft);border-radius:10px}
 .plab{display:block;font-size:12.5px;font-weight:600;color:var(--gold);margin:2px 0 0}
 .parts .pt+.pt{margin-top:8px}
@@ -118,7 +119,18 @@ function idb(){return new Promise(function(res,rej){try{var r=indexedDB.open('gh
 function myAll(){return idb().then(function(db){return new Promise(function(res,rej){var q=db.transaction('items','readonly').objectStore('items').getAll();q.onsuccess=function(){res((q.result||[]).sort(function(a,b){return (a.at||0)-(b.at||0)}))};q.onerror=function(){rej(q.error)}})})}
 function myPut(o){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction('items','readwrite');tx.objectStore('items').put(o);tx.oncomplete=function(){res(o)};tx.onerror=function(){rej(tx.error)}})})}
 function myDel(id){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction('items','readwrite');tx.objectStore('items').delete(id);tx.oncomplete=function(){res()};tx.onerror=function(){rej(tx.error)}})})}
+function secTitle(id){if(!id||!DATA||!DATA.sections)return '';for(var i=0;i<DATA.sections.length;i++)if(DATA.sections[i].id===id)return DATA.sections[i].title;return ''}
 function whenLabel(w){return w==='morning'?'صباح':(w==='evening'?'مساء':'صباح ومساء')}
+function copyPayload(it){
+  var body=(it.parts&&it.parts.length)
+    ? it.text+'\n\n'+it.parts.map(function(pp){return (pp.label?pp.label+':\n':'')+pp.text}).join('\n\n')
+    : it.text;
+  var ref=it.source||it.src||'';
+  var g=it.grade||'';
+  if(ref||g) body+='\n\nالتخريج: '+ref+(g?' — '+g:'');
+  if(it.note) body+='\n'+it.note;
+  return body;
+}
 function sharePayload(it){if(it&&it.__mine)return it.text+(it.source?'\n\n'+it.source:'');return it.text+'\n\n'+it.src+(it.grade?' — '+it.grade:'')}
 function renderMine(){
   var box=document.getElementById('mylist'); if(!box)return;
@@ -127,7 +139,7 @@ function renderMine(){
   MY.forEach(function(it){
     var key='my:'+it.id, tgt=targetOf(it.count);
     h+='<div class="item mine"><p class="tx">'+esc(it.text).replace(/\n/g,'<br>')+'</p>'
-      +'<div class="mt"><span class="mtag">من عندك</span><span>'+esc(whenLabel(it.when))+'</span>'
+      +'<div class="mt"><span class="mtag">من عندك</span><span>'+esc(secTitle(it.sec)||whenLabel(it.when))+'</span>'
       +(it.source?'<span class="s">'+esc(it.source)+'</span>':'')
       +'<span class="mrow"><button class="tbtn" data-myedit="'+it.id+'">تعديل</button><button class="tbtn del" data-mydel="'+it.id+'">حذف</button></span>'
       +'</div>'
@@ -150,18 +162,21 @@ function renderMineForm(){
      +'<button data-when2="morning" class="'+(w==='morning'?'on':'')+'">صباح</button>'
      +'<button data-when2="evening" class="'+(w==='evening'?'on':'')+'">مساء</button>'
      +'<button data-when2="both" class="'+(w==='both'?'on':'')+'">الاتنين</button></div></div></div>'
+   +'<div class="row"><div class="fld"><label class="fl" for="mysec">القسم</label><select id="mysec"><option value="">أذكاري</option>'
+     +((DATA&&DATA.sections)?DATA.sections.map(function(s2){return '<option value="'+s2.id+'"'+((e.sec||'')===s2.id?' selected':'')+'>'+esc(s2.title)+'</option>'}).join(''):'')
+     +'</select></div></div>'
    +'<div class="row"><div class="fld"><label class="fl" for="mysrc">المصدر (اختياري)</label><input id="mysrc" placeholder="منين أخدته؟" value="'+esc(e.source||'')+'"></div></div>'
    +'<div class="fb"><button class="gh" id="mycancel">إلغاء</button><button id="mysave">'+(MFILE.editing?'احفظ التعديل':'ضيف')+'</button></div>'
    +'</div>';
 }
-function openMineForm(it){MFILE={open:true,editing:it||null,when:(it&&it.when)||'both'};renderMineForm();
+function openMineForm(it){MFILE={open:true,editing:it||null,when:(it&&it.when)||'both',sec:(it&&it.sec)||''};renderMineForm();
   var t=document.getElementById('mytext'); if(t){t.focus();t.scrollIntoView({block:'center'})}}
 function saveMine(){
-  var t=document.getElementById('mytext'), c=document.getElementById('mycount'), sc=document.getElementById('mysrc');
+  var t=document.getElementById('mytext'), c=document.getElementById('mycount'), sc=document.getElementById('mysrc'), se=document.getElementById('mysec');
   var text=(t&&t.value||'').trim(); if(!text){toast('اكتب النص الأول');if(t)t.focus();return}
   var n=parseInt((c&&c.value)||'1',10); if(!(n>0))n=1; if(n>1000)n=1000;
   var rec={id:(MFILE.editing&&MFILE.editing.id)||('m'+Date.now()+Math.floor(Math.random()*1000)),
-    text:text, count:n, when:MFILE.when||'both', source:((sc&&sc.value)||'').trim(), at:(MFILE.editing&&MFILE.editing.at)||Date.now()};
+    text:text, count:n, when:MFILE.when||'both', sec:((se&&se.value)||''), source:((sc&&sc.value)||'').trim(), at:(MFILE.editing&&MFILE.editing.at)||Date.now()};
   var wasEdit=!!MFILE.editing;
   myPut(rec).then(function(){return myAll()}).then(function(list){MY=list;MFILE={open:false,editing:null,when:'both'};
     renderMine();renderMineForm();toast(wasEdit?'اتحفظ':'اتضاف')}).catch(function(){toast('مش قادر أحفظ')});
@@ -204,7 +219,8 @@ function renderSection(id){
       +((it.parts&&it.parts.length)?'<div class="parts">'+it.parts.map(function(pp){
           return '<div class="pt"><span class="plab">'+esc(pp.label||'')+'</span><p class="tx'+(pp.q?' q':'')+'">'+esc(pp.text).replace(/\n/g,'<br>')+'</p></div>';
         }).join('')+'</div>':'')
-      +'<div class="mt"><span class="s">'+esc(it.src)+'</span>'
+      +(it.src?'<div class="tkh">التخريج: '+esc(it.src)+'</div>':'')
+      +'<div class="mt">'
       +(it.grade?'<span class="chip'+(it.caution?' w':'')+'">'+esc(it.grade)+'</span>':'')
       +(it.count&&it.count!=='١'?'<span>يُقال '+esc(it.count)+'</span>':'')
       +'</div>'
@@ -213,6 +229,18 @@ function renderSection(id){
       +'<button class="ic" data-copy="'+key+'" aria-label="نسخ الذكر">'+ICO_COPY+'</button>'
       +'<button class="ic" data-share="'+key+'" aria-label="مشاركة الذكر">'+ICO_SHARE+'</button></div>'
       +'</div>';
+  });
+  var mine=MY.filter(function(m){return m.sec===id});
+  mine.forEach(function(it){
+    var key='my:'+it.id, tgt=targetOf(it.count);
+    h+='<div class="item mine"><div class="lb">من عندك</div>'
+      +'<p class="tx">'+esc(it.text).replace(/\n/g,'<br>')+'</p>'
+      +(it.source?'<div class="tkh">التخريج: '+esc(it.source)+'</div>':'')
+      +'<div class="mt"><span class="mtag">من عندك</span>'
+      +'<span class="mrow"><button class="tbtn" data-myedit="'+it.id+'">تعديل</button><button class="tbtn del" data-mydel="'+it.id+'">حذف</button></span></div>'
+      +'<div class="acts"><button class="cnt" data-cnt="'+key+'" aria-label="عدّ الذكر">'+cntInner(key,tgt)+'</button>'
+      +'<button class="ic" data-copy="'+key+'" aria-label="نسخ الذكر">'+ICO_COPY+'</button>'
+      +'<button class="ic" data-share="'+key+'" aria-label="مشاركة الذكر">'+ICO_SHARE+'</button></div></div>';
   });
   $('#app').innerHTML=h;
 }
@@ -231,7 +259,7 @@ document.addEventListener('click',function(e){
     if(d1)toast('خلصت'); return}
   var cp=e.target.closest('[data-copy]');
   if(cp){var it2=itemByKey(cp.getAttribute('data-copy'));
-    copyText(it2.text).then(function(){toast('نُسخ الذكر')},function(){toast('تعذّر النسخ')}); return}
+    copyText(copyPayload(it2)).then(function(){toast('نُسخ الذكر مع التخريج')},function(){toast('تعذّر النسخ')}); return}
   var sh=e.target.closest('[data-share]');
   if(sh){var it3=itemByKey(sh.getAttribute('data-share'));
     var msg=sharePayload(it3);

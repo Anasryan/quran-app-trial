@@ -76,13 +76,52 @@ async function engine() {
   try { return await enginePromise; } catch (e) { enginePromise = null; throw e; }
 }
 
+/* ---------- التفريغ في عامل منفصل ----------
+   الموديل كان بيشتغل على الخيط الرئيسي، فنداءات الميكروفون كانت بتتقطع
+   أثناء التفريغ (قياس على جهاز: فراغ ٣٤ ثانية). العامل بياخد الصوت ويرجّع
+   النص، والخيط الرئيسي يفضل فاضي للميكروفون. */
+let asrWorker = null, wseq = 0;
+const wpending = new Map();
+
+async function workerEngine() {
+  if (asrWorker) return asrWorker;
+  const w = new Worker(new URL('./asr-worker.js', import.meta.url), { type: 'module' });
+  w.onmessage = (e) => {
+    const m = e.data || {};
+    const p = wpending.get(m.id);
+    if (!p) return;
+    wpending.delete(m.id);
+    if (m.ok) p.resolve(m.text);
+    else p.reject(new Error(m.message || 'فشل التفريغ'));
+  };
+  w.onerror = (e) => {
+    const err = new Error(String((e && e.message) || 'worker'));
+    wpending.forEach((p) => p.reject(err));
+    wpending.clear();
+    asrWorker = null;
+  };
+  const c = await caches.open(MCACHE);
+  const mres = await c.match(MODEL_URL);
+  const tres = await c.match(TOKENS_URL);
+  if (!mres || !tres) throw new Error('الموديل مش منزّل');
+  const buf = await mres.arrayBuffer();
+  const tokens = await tres.text();
+  const id = ++wseq;
+  const ready = new Promise((resolve, reject) => wpending.set(id, { resolve, reject }));
+  w.postMessage({ type: 'init', id, model: buf, tokens }, [buf]);
+  await ready;
+  asrWorker = w;
+  try { window.__asrWorker = true; } catch (_) {}
+  return w;
+}
+
 async function transcribe(samples, sr) {
-  const r = await engine();
-  const st = r.createStream();
-  st.acceptWaveform(sr, samples);
-  r.decode(st);
-  const res = r.getResult(st);
-  return String((res && res.text) || '');
+  const w = await workerEngine();
+  const id = ++wseq;
+  const copy = new Float32Array(samples); // نسخة قابلة للنقل، عشان ما نسرقش من مخزن الأب
+  const done = new Promise((resolve, reject) => wpending.set(id, { resolve, reject }));
+  w.postMessage({ type: 'transcribe', id, samples: copy, sr }, [copy.buffer]);
+  return done;
 }
 
 /* ---------- فحص مستوى الميكروفون ----------
@@ -283,6 +322,8 @@ async function startRecording(opts) {
   }
   const src = ctx.createMediaStreamSource(stream);
   const proc = ctx.createScriptProcessor(4096, 1, 1);
+  if (DIAG.on) { DIAG.cb = 0; DIAG.frames = 0; DIAG.sec = 0; DIAG.maxGap = 0; DIAG.gaps100 = 0; DIAG.lastT = 0;
+    DIAG.recSamples = 0; DIAG.resIn = 0; DIAG.resOut = 0; DIAG.segs = 0; DIAG.covered = 0; DIAG.total = 0; diagPaint(); }
   const chunks = [];
   const as = opts.autoStop || null;
   let frames = 0, spoke = false, quietFor = 0, peak = 0, fired = false;
