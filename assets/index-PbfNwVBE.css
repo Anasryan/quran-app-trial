@@ -30,7 +30,7 @@
 .niq-src{margin:9px 0 0;font-size:10.5px;color:#7c725f;line-height:1.5}
 .niq.shared{border-color:#1f4a3c}
 
-@media (orientation:landscape){.reader,body.page-full .reader{max-width:min(100%,calc(100vh - 12px));margin-inline:auto}}
+@media (orientation:landscape){.reader,body.page-full .reader{max-width:min(100%,calc(100vw - 12px));margin-inline:auto}}
 
 @keyframes sglowpulse{0%,100%{background:transparent}50%{background:rgba(169,133,77,.30);border-radius:6px}}
 .mw.sglow{animation:sglowpulse 1.1s ease-in-out 2}
