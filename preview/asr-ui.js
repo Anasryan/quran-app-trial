@@ -81,6 +81,8 @@ async function transcribe(samples, sr) {
    بيتفتح ثانية قبل التسجيل وبيقيس أقصى حد، عشان التنبيه على القص ييجي
    قبل ما يقرأ مش بعده. */
 const MIC = { clip: 0.98, quiet: 0.015, secs: 1.2 };
+// أقل من كده = مفيش صوت وصل خالص (ميكروفون متكتّم أو مش بيبعت حاجة)، مش صوت واطي
+const SILENT_PEAK = 0.002;
 
 function peakRms(d) {
   let peak = 0, s = 0;
@@ -149,6 +151,7 @@ async function checkMic(preCtx) {
     const ok = await Promise.race([done, watchdog]);
     clearTimeout(t);
     if (!ok) { if (strict) throw micErr('ctx'); return { unknown: true, at: Date.now() }; }
+    if (!(peak > SILENT_PEAK)) return { silent: true, peak, at: Date.now() };
     return { peak, rms: Math.sqrt(sum / Math.max(1, n)), clipped: clipped > 0, at: Date.now() };
   } catch (e) {
     if (strict || (e && e.name && e.name !== 'NotAllowedError' && e.name !== 'SecurityError')) {
@@ -167,10 +170,22 @@ function micVerdict(c) {
   if (!c) return { kind: 'none', text: '' };
   if (c.err) return { kind: 'err', text: 'ما قدرناش نفتح الميكروفون. ' + c.err };
   if (c.unknown) return { kind: 'none', text: 'هنقيس مستوى الصوت أول ما تبدأ التسجيل.' };
+  if (c.silent) return { kind: 'err', text: 'الميكروفون مفتوح بس مفيش صوت وصله خالص. اتأكد إنه مش متكتّم (mute) أو مشغول بتطبيق تاني، وإن الإذن مسموح، وبعدين جرّب تاني.' };
   if (c.clipped) return { kind: 'clip', text: 'الصوت عالي جدًا وبيقصّ عند آخره. بعد شوية عن الميكروفون أو وطّي صوتك، وبعدين اقرأ.' };
   if (c.peak < MIC.quiet) return { kind: 'quiet', text: 'الصوت واطي أوي. قرّب من الميكروفون شوية، وبعدين اقرأ.' };
   if (c.peak > 0.6) return { kind: 'hot', text: 'الصوت عالي بس مش بيقصّ. لو بعدت شوية عن الميكروفون يبقى أحسن.' };
   return { kind: 'ok', text: 'مستوى الصوت تمام.' };
+}
+
+function paintMic() {
+  const box = panel && panel.querySelector('.asr-mic');
+  const line = box && box.querySelector('.asr-mic-line');
+  if (!line) return;
+  const v = micVerdict(micState);
+  box.dataset.kind = v.kind || 'none';
+  line.textContent = v.text || 'بنتأكد من مستوى الصوت…';
+  const again = box.querySelector('.asr-mic-again');
+  if (again) again.style.display = micState ? '' : 'none';
 }
 
 async function startRecording(opts) {
@@ -220,6 +235,7 @@ async function startRecording(opts) {
       const loud = st.rms > 0.012;
       if (loud) { spoke = true; quietFor = 0; } else if (spoke) quietFor += d.length / ctx.sampleRate;
       if (spoke && quietFor >= as.silenceSec && sec >= as.minSec) { fired = true; rec.autoStop = 'silence'; }
+      else if (!spoke && sec >= 3 && peak < SILENT_PEAK) { fired = true; rec.autoStop = 'silent'; }
       else if (sec >= as.maxSec) { fired = true; rec.autoStop = 'cap'; }
       if (fired && opts.onAutoStop) setTimeout(() => opts.onAutoStop(rec.autoStop), 0);
     }
@@ -635,11 +651,14 @@ async function beginRecord(btn) {
     btn.textContent = 'بنستعد…';
     // السياق بيتعمل جوه الضغطة نفسها، وبعدين بنستنى يبقى شغّال قبل ما نوصّل الصوت
     if (ctx.state !== 'running') { try { await ctx.resume(); } catch (_) {} }
+    let hint = '';
     recorder = await startRecording({
       ctx,
-      onTick: (sec) => { status('بنسجّل… ' + sec.toFixed(1) + ' ثانية'); },
+      onTick: (sec) => { status((hint ? hint + ' · ' : 'بنسجّل… ') + sec.toFixed(1) + ' ثانية'); },
       onLevel: (st, sec, pk) => {
-        if (pk >= MIC.clip) status('الصوت بيقصّ — بعد شوية عن الميكروفون (' + sec.toFixed(1) + ' ثانية)');
+        if (pk >= MIC.clip) hint = 'الصوت بيقصّ — بعد شوية عن الميكروفون';
+        else if (sec >= 2 && pk < SILENT_PEAK) hint = 'مفيش صوت واصل خالص — اتأكد إن الميكروفون مش متكتّم وإن الإذن مسموح';
+        else hint = '';
       },
       autoStop,
       onAutoStop: () => { if (recorder && !busy) finishRecord(btn); }
@@ -667,8 +686,29 @@ async function finishRecord(btn) {
     const { samples, sampleRate } = await recorder.stop();
     recorder = null;
     btn.classList.remove('rec');
-    if (!samples.length) throw new Error('مفيش صوت اتسجل خالص. اتأكد إن الميكروفون مسموح وجرّب تاني.');
+    let pk = 0;
+    for (let i = 0; i < samples.length; i++) { const v = Math.abs(samples[i]); if (v > pk) pk = v; }
+    // سكوت رقمي (أو مفيش فريمات): مانقولش «قصير» ولا «بيقصّ» ولا نعلّم كلمات — السبب إن مفيش صوت وصل
+    if (!samples.length || stopKind === 'silent' || pk < SILENT_PEAK) {
+      micState = { silent: true, at: Date.now() };
+      paintMic();
+      const out0 = panel.querySelector('.asr-out');
+      if (out0) {
+        out0.innerHTML = '';
+        out0.appendChild(h('<div class="asr-note"></div>')).textContent =
+          'مفيش صوت خالص وصل من الميكروفون، فمفيش حاجة نقيسها. اتأكد إن الميكروفون مش متكتّم (mute) أو مشغول بتطبيق تاني، وإن الإذن مسموح، وبعدين جرّب تاني.';
+      }
+      status('مفيش صوت خالص');
+      busy = false;
+      btn.disabled = false;
+      btn.textContent = mode === 'ayah' ? 'ابدأ تسجيل الآية' : 'ابدأ التسجيل المتصل';
+      return;
+    }
     if (samples.length < sampleRate * 0.4) throw new Error('التسجيل قصير جدًا');
+    micState = pk >= MIC.clip ? { clipped: true, at: Date.now() }
+      : pk < MIC.quiet ? { peak: pk, quiet: true, at: Date.now() }
+      : { peak: pk, at: Date.now() };
+    paintMic();
     const audio = resample(samples, sampleRate, 16000);
     status('بنفرّغ ' + (audio.length / 16000).toFixed(1) + ' ثانية…');
     const t0 = performance.now();
@@ -712,6 +752,8 @@ async function finishRecord(btn) {
           'سمعنا ' + extra + ' كلمة زيادة عن الآية دي، غالبًا بداية اللي بعدها. مش محسوبة غلط عليك.';
         if (basmala && !got.length) out.appendChild(h('<div class="asr-note"></div>')).textContent =
           'سمعنا البسملة بس والآية نفسها ما وصلتش. اقرأ الآية من غير البسملة، أو كمّل بعدها على طول.';
+        if (hit.size === 0 && pk < MIC.quiet) out.appendChild(h('<div class="asr-note"></div>')).textContent =
+          'والصوت اللي وصل كان واطي جدًا، فالتقييم ده مش حكم على قراءتك: قرّب من الميكروفون أو اتكلم أعلى، وجرّب تاني.';
       }
       status(hit.size === expected.length ? 'الآية كاملة. اللي بعدها؟' : 'خلص. شوف الكلمات المتعلّمة.');
       busy = false;
