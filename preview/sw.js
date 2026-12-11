@@ -3,7 +3,7 @@
    (الملف الأصلي) من غير ما ياخد نسخة تانية منه. */
 const BASE = new URL('./', self.location).pathname;      // /quran-app/preview/ أو /preview/
 const PARENT = BASE.replace(/preview\/$/, '');           // /quran-app/ أو /
-const CACHE = 'preview-v1';
+const CACHE = 'preview-v2';
 
 const SHELL = [
   'index.html',
@@ -24,7 +24,11 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(self.clients.claim());
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => /^preview-/.test(k) && k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', (e) => {
