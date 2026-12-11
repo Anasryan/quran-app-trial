@@ -19,6 +19,10 @@ body{background:var(--bg);color:var(--ink);font-family:"Plex Arabic",system-ui,-
 .hd h1{margin:0;font-size:19px;font-weight:600}
 .hd small{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:3px;font-weight:400}
 .tile{display:block;width:100%;text-align:right;border:0;cursor:pointer;font-family:inherit;background:linear-gradient(160deg,#245843,#16382c);color:#f3eddf;border-radius:20px;padding:18px 18px 16px;margin:0 0 14px;box-shadow:0 8px 20px -12px rgba(31,74,60,.6)}
+.parts{margin:6px 0 0;padding:8px 10px;border-right:3px solid var(--gold-soft);background:var(--bg-soft);border-radius:10px}
+.plab{display:block;font-size:12.5px;font-weight:600;color:var(--gold);margin:2px 0 0}
+.parts .pt+.pt{margin-top:8px}
+.parts .tx{margin:2px 0 0}
 .topen{display:block;width:100%;border:0;background:transparent;color:inherit;font-family:inherit;text-align:right;padding:0;cursor:pointer;-webkit-appearance:none;appearance:none}
 .tile .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .tile .tt{font-size:22px;font-weight:600;letter-spacing:.2px}
@@ -197,6 +201,9 @@ function renderSection(id){
     var key=id+':'+i, tgt=targetOf(it.count);
     h+='<div class="item"><div class="lb">'+ar(i+1)+'. '+esc(it.label)+'</div>'
       +'<p class="tx'+(isQuran(it.text)?' q':'')+'">'+esc(it.text).replace(/\n/g,'<br>')+'</p>'
+      +((it.parts&&it.parts.length)?'<div class="parts">'+it.parts.map(function(pp){
+          return '<div class="pt"><span class="plab">'+esc(pp.label||'')+'</span><p class="tx'+(pp.q?' q':'')+'">'+esc(pp.text).replace(/\n/g,'<br>')+'</p></div>';
+        }).join('')+'</div>':'')
       +'<div class="mt"><span class="s">'+esc(it.src)+'</span>'
       +(it.grade?'<span class="chip'+(it.caution?' w':'')+'">'+esc(it.grade)+'</span>':'')
       +(it.count&&it.count!=='١'?'<span>يُقال '+esc(it.count)+'</span>':'')
