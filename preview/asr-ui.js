@@ -57,7 +57,15 @@ async function engine() {
     if (!mres || !tres) throw new Error('الموديل مش منزّل');
     const buf = await mres.arrayBuffer();
     const tokens = await tres.text();
-    const asr = await initASRModule();
+    let asr;
+    try { asr = await initASRModule(); }
+    catch (e) {
+      const m = String((e && e.message) || e);
+      const err = new Error('engine');
+      err.engine = /Aborted|CompileError|unrecognized opcode|LinkError|wasm|RuntimeError/i.test(m) ? 'wasm' : 'other';
+      err.detail = m;
+      throw err;
+    }
     loadVirtualData({ module: asr, virtualData: { 'model.int8.onnx': buf, 'tokens.txt': tokens } });
     return new OfflineRecognizer({
       featConfig: { sampleRate: 16000, featureDim: 80 },
@@ -94,6 +102,10 @@ function peakRms(d) {
 function micErr(code, tail) { const e = new Error(tail || code); e.micCode = code; return e; }
 
 function micAr(e) {
+  if (e && e.engine === 'wasm')
+    return 'المتصفح ده مش قادر يشغّل موديل التفريغ (محرّك التشغيل مش مدعوم فيه). جرّب Chrome محدّث، وافتح التطبيق من المتصفح نفسه مش من جوه تطبيق تاني. باقي التطبيق شغال عادي.';
+  if (e && e.engine)
+    return 'موديل التفريغ مش اتحمّل على الجهاز ده. اقفل الصفحة وافتحها تاني، ولو كرّر جرّب متصفح تاني.';
   const code = e && e.micCode;
   if (code === 'ctx') return 'الميكروفون اتفتح بس الصوت مش بيوصل للتطبيق. اقفل الصفحة وافتحها تاني، ولو كرّر جرّب متصفح تاني.';
   const n = (e && e.name) || '';
@@ -839,7 +851,13 @@ async function finishRecord(btn) {
     }
     status('خلص.');
   } catch (e) {
-    status('مشكلة: ' + e.message);
+    if (e && e.engine) {
+      const msg = micAr(e);
+      micState = { err: msg, at: Date.now() };
+      try { console.warn('[asr]', e.engine, e.detail || e.message); } catch (_) {}
+      status(msg);
+      try { await render(); status(msg); } catch (_) {}
+    } else status('مشكلة: ' + e.message);
   }
   busy = false;
   btn.disabled = false;
