@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f6f54" />
+  <meta name="description" content="مصحف أوفلاين مع ٤ تفاسير ومتشابهات وتسميع وخطة مراجعة" />
+  <title>غيث الرحمن — نسخة تجريبية</title>
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <link rel="icon" href="../icons/mark.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-180.png" />
+  <script>
+  (function () {
+    var src = "../assets/index-Nab438908.js?v=v152";
+    function load() {
+      if (document.getElementById("app-bundle")) return;
+      var s = document.createElement("script");
+      s.type = "module"; s.id = "app-bundle"; s.src = src;
+      document.head.appendChild(s);
+    }
+    if (!("serviceWorker" in navigator)) { load(); return; }
+    var done = false;
+    var t = setTimeout(function () { if (!done) { done = true; load(); } }, 5000);
+    navigator.serviceWorker.register("./sw.js").then(function () {
+      return navigator.serviceWorker.ready;
+    }).then(function () {
+      if (!done) { done = true; clearTimeout(t); load(); }
+    }).catch(function () { if (!done) { done = true; clearTimeout(t); load(); } });
+  })();
+</script>
+  <link rel="stylesheet" crossorigin href="../assets/index-PbfNwVBE.css?v=v152">
+  <style>
+    /* الجولة التعريفية: على صفحات القصص تبقى شريطًا سفليًا مضغوطًا بلا حجاب،
+       والمحتوى ياخد مساحة تحته فما يتغطاش منه نص. */
+    body.stories-route .tour-spot{box-shadow:none!important;border-color:transparent!important;opacity:0!important}
+    body.stories-route .tour-bubble{left:10px!important;right:10px!important;width:auto!important;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;border-radius:18px;padding:10px 14px;box-shadow:0 -6px 22px #0000002e}
+    body.stories-route .tour-t{font-size:13px;line-height:1.7;margin-bottom:8px}
+    body.stories-route.tour-on #view{padding-bottom:calc(240px + env(safe-area-inset-bottom))}
+  </style>
+</head>
+<body>
+  <div id="splash" class="splash" aria-hidden="true">
+    <img src="../icons/mark.svg" width="132" height="132" alt="" />
+    <div class="sp-name">غيث الرحمن</div>
+    <div class="sp-sub">في حفظ وتدبر القرآن</div>
+  </div>
+  <div id="app">
+    <header id="appbar" class="appbar"></header>
+    <main id="view" class="view"></main>
+    <div class="zoomctl" role="group" aria-label="تكبير الصفحة">
+      <button id="zoomin" class="zbtn" aria-label="تكبير">+</button>
+      <button id="zoomout" class="zbtn" aria-label="تصغير">−</button>
+    </div>
+    <nav id="bottomnav" class="bottomnav"></nav>
+  </div>
+  <div id="sheet-root"></div>
+  <button id="totop" class="totop" hidden aria-label="لأعلى"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  <div id="toast" class="toast" hidden></div>
+  <script>
+    // شبكة أمان: لو الجافاسكريبت وقع أو ملفات البناء مش موجودة، ما نسيبش الشاشة بيضا
+    setTimeout(function () {
+      var sp = document.getElementById('splash');
+      if (sp) sp.remove();
+      var v = document.getElementById('view');
+      if (v && !v.children.length) {
+        v.innerHTML = '<div class="empty-note">الصفحة مش راضية تفتح. جرّب تحديث.</div>';
+        var b = document.createElement('button');
+        b.className = 'btn';
+        b.textContent = 'تحديث';
+        b.onclick = function () { location.reload(); };
+        v.appendChild(b);
+      }
+    }, 6000);
+  </script>
+  <script>
+    (function () {
+      var b = document.body;
+      function sync() {
+        var h = location.hash || "";
+        b.classList.toggle("stories-route", /^#\/(stories|story\/)/.test(h));
+        b.classList.toggle("tour-on", !!document.querySelector(".tour-ov"));
+      }
+      addEventListener("hashchange", sync);
+      new MutationObserver(sync).observe(b, { childList: true });
+      sync();
+    })();
+  </script>
+  <script type="module" src="./asr-ui.js"></script>
+</body>
+</html>

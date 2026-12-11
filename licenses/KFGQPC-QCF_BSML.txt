@@ -1,0 +1,44 @@
+QCF_BSML — خط البسملة (مجمع الملك فهد لطباعة المصحف الشريف)
+==========================================================
+
+الملف في التطبيق: fonts/qcf-bsml.ttf
+نسخة TTF زي ما هي من غير أي تعديل ولا تحويل ولا تفريع (subsetting).
+
+بيانات الملف نفسه (جدول الاسم name جوه الخط):
+  الاسم: QCF_BSML — version 5.10
+  حقوق النشر: "King Fahad Complex, All rights reserved."
+  المصنّع: Harf Information Technology — www.harf.com
+
+المصدر اللي اتجاب منه الملف:
+  https://cdn.jsdelivr.net/gh/quran/quran.com-images@master/res/fonts/QCF_BSML.TTF
+
+الجهة المالكة: مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)، وصفحة خطوطه الرسمية:
+  https://qurancomplex.gov.sa/fonts
+
+نص الرخصة (اتأكد من ٥ مصادر مستقلة: صفحة الخطوط الرسمية للمجمع، ونص الرخصة المضمّن في جدول الاسم لخطوط المجمع، وopenhub.net/licenses/KFGQPC، وbasaer-wahy.com/licenses/KFGQPC.txt، وshaikhy.com/static/fonts/kfgqpc/LICENSE.txt — والنص متطابق في الخمسة):
+
+  Copyright (c) 2010 by King Fahd Glorious Quran Printing Complex (KFGQPC),
+  AlMadinah AlMunawarrah, Kingdom of Saudi Arabia. All Rights Reserved.
+  KFGQPC retains full title and ownership of this Typeface both as artwork and
+  font software. This Agreement does not grant you any intellectual property
+  rights in the Font.
+
+  Permission is hereby granted, Free of Cost, to any person obtaining a copy of
+  this Font accompanying this license, the rights to Use, Copy, Distribute,
+  subject to the following conditions:
+
+  1. The Font Software cannot be Sold, Modified, Altered, Translated, Reverse
+     Engineered, Decompiled, Disassembled, Reproduced or Attempted to discover
+     the Source Code of this Font in no means.
+
+  2. The Font Software is provided "AS IS", and KFGQPC makes no warranties as to
+     its use or performance, fitness for a particular purpose. KFGQPC does not
+     and cannot warrant the performance or results you may obtain by using the
+     Font. In no event shall KFGQPC be liable for any Claims, Damages or other
+     Liability, including any Damages, arising from, out of the use or inability
+     to use the Font or from other dealings in the Font.
+
+مطابقة الاستخدام في التطبيق للرخصة:
+- الاستخدام والنسخ والتوزيع: مسموح مجانًا.
+- التعديل والتحويل والبيع: ممنوع. عشان كده الملف بيتوزّع TTF زي ما هو، من غير تحويل لـWOFF2 ومن غير تفريع، والتطبيق مجاني ومفيهوش بيع.
+- الاستخدام: رسم البسملة اللي فوق أول كل سورة برمز واحد (U+FC21).

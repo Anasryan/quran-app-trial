@@ -1,0 +1,27 @@
+المختصر في تفسير القرآن الكريم — مقاصد السور — من فوائد الآيات
+
+المصدر: مركز تفسير للدراسات القرآنية — https://tafsir.net
+الرخصة: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+النصوص منقولة كما هي من قاعدة بيانات مركز تفسير اللي بتنشرها للمطورين،
+ومن غير أي تعديل في حروفها. اللي اتعمل هو إعادة تنظيم الملفات فقط
+(تقسيم لكل سورة ولكل صفحة) عشان التطبيق يحمّلها أوفلاين.
+
+قاعدة البيانات الأصلية:
+https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data
+كود المشروع وملف رخصة البيانات:
+https://github.com/tafsircenter/tafsir-mcp
+
+---
+
+Al-Mukhtasar fi Tafsir al-Qur'an al-Karim — surah purposes — page benefits
+
+Source: Tafsir Center for Quranic Studies (https://tafsir.net)
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+The texts are reproduced verbatim from the Tafsir Center database, which the
+Center publishes for developers. No changes were made to the wording; the
+files were only reorganised (one file per surah, one per mushaf page) so the
+app can load them offline.

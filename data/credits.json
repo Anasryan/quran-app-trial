@@ -1,0 +1,542 @@
+{
+ "version": 1,
+ "intro": "هنا مصدر كل حاجة في التطبيق، ومعاها الرخصة اللي المصدر نفسه كاتبها.",
+ "sections": [
+  {
+   "title": "نص المصحف والتفاسير",
+   "lines": [
+    "Quran data provided by Quran Foundation (Quran.com).",
+    "النص والتفاسير اتجابوا من واجهة Quran.com البرمجية، وبيتعرضوا من غير تعديل في الحروف."
+   ],
+   "items": [
+    "التفسير الميسر",
+    "تفسير السعدي",
+    "تفسير البغوي",
+    "تفسير ابن كثير"
+   ],
+   "link": {
+    "label": "شروط المطورين عند Quran Foundation",
+    "href": "https://api-docs.quran.com/legal/developer-terms/"
+   }
+  },
+  {
+   "title": "المختصر في التفسير ومقاصد السور وفوائد الآيات",
+   "lines": [
+    "نصوص «المختصر في تفسير القرآن الكريم»، ومقاصد السور، و«من فوائد الآيات» من مركز تفسير للدراسات القرآنية، ومنشورة للمطورين في قاعدة بياناتهم برخصة CC BY 4.0.",
+    "النصوص بتتعرض زي ما هي من غير تعديل في حروفها. اللي اتعمل هو تقسيم الملفات لكل سورة ولكل صفحة عشان تشتغل أوفلاين.",
+    "الملف اللي بيبني البيانات من قاعدة مركز تفسير موجود في المشروع: scripts/build-mukhtasar.py."
+   ],
+   "links": [
+    {
+     "label": "مركز تفسير للدراسات القرآنية",
+     "href": "https://tafsir.net"
+    },
+    {
+     "label": "قاعدة البيانات على Hugging Face",
+     "href": "https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data"
+    },
+    {
+     "label": "رخصة CC BY 4.0",
+     "href": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "license": "licenses/CC-BY-4.0-mukhtasar.txt"
+  },
+  {
+   "title": "خطوط صفحات المصحف",
+   "lines": [
+    "عرض صفحة المصحف بشكل مصحف المدينة بيستخدم خطوط QCF الخاصة بمجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)، وبتتوفّر للمطورين عن طريق Quran Foundation.",
+    "شروط مطوري Quran Foundation بتسمح بكاش أو تضمين ملفات الخطوط اللي بتتجاب من الروابط الموثّقة عندهم، بشرطين: حساب نشط في Developer Console، وذكر Quran Foundation في مكان ظاهر، وإن الملفات تكون جزء مدمج من التطبيق مش ملف منفصل.",
+    "اسم السورة في لافتة المصحف بيتحمّل وقت التشغيل من الرابط الموثّق عند Quran Foundation (surah-names/v1/sura_names.woff2) ومش مرفوع مع التطبيق. إطار اللافتة مرسوم بالكود (SVG) جوه التطبيق، والبسملة اللي فوق أول كل سورة بتترسم برمز واحد من خط QCF_BSML المرفوع مع التطبيق زي ما هو من غير تعديل (حقوقه لمجمع الملك فهد لطباعة المصحف الشريف، والملف في fonts/qcf-bsml.ttf والرخصة في licenses/KFGQPC-QCF_BSML.txt)، ولو الخط مش متاح بترجع لنص بخط أميري قرآن.",
+    "أرقام الأسطر ورموز الخط لكل كلمة من واجهة Quran.com البرمجية (Quran Foundation)."
+   ],
+   "link": {
+    "label": "Quran Foundation",
+    "href": "https://quran.foundation/"
+   }
+  },
+  {
+   "title": "الصوت",
+   "lines": [
+    "التلاوات بتتشغّل من خوادم Quran.com. القرّاء المتاحين:",
+    "صوت أمثلة دروس التجويد تسجيل «الحصري المعلم» (محمود خليل الحصري بترتيل التعليم)، والملفات بتتجاب من مرآة everyayah على mirrors.quranicaudio.com اللي بتوزّع تسجيلات quranicaudio.com."
+   ],
+   "items": [
+    "مشاري العفاسي",
+    "محمود خليل الحصري",
+    "محمد صديق المنشاوي",
+    "عبد الباسط عبد الصمد",
+    "أبو بكر الشاطري",
+    "عبد الرحمن السديس",
+    "هاني الرفاعي"
+   ],
+   "links": [
+    {
+     "label": "quranicaudio.com",
+     "href": "https://quranicaudio.com"
+    },
+    {
+     "label": "everyayah.com",
+     "href": "https://everyayah.com"
+    }
+   ]
+  },
+  {
+   "title": "المتشابهات",
+   "lines": [
+    "بيانات المتشابهات من مشروع Quran_Mutashabihat_Data لصاحبه Waqar144، وهو منشور برخصة CC0 1.0.",
+    "صاحب المشروع طلب إنه يتذكر في التطبيقات اللي بتستخدمه، فده ذكره."
+   ],
+   "link": {
+    "label": "صفحة المشروع على GitHub",
+    "href": "https://github.com/Waqar144/Quran_Mutashabihat_Data"
+   }
+  },
+  {
+   "title": "الإعراب",
+   "lines": [
+    "التفكيك النحوي كلمة كلمة بيجمع طبقتين من مصدرين مختلفين، ولكل واحدة رخصتها، ومكتوب تحت كل طبقة مصدرها.",
+    "نوع الكلمة (اسم، فعل، حرف، أل التعريف وعلاماتها) من Quranic Arabic Corpus الإصدار 0.4، للدكتور كايس دوكس (رحمه الله)، جامعة ليدز، برخصة GNU GPL الإصدار 3. الاستعمال لازم يذكر المصدر ده مع لينك https://corpus.quran.com، ونص الرخصة الكامل في licenses/GPL-QuranicArabicCorpus.txt.",
+    "العلاقات النحوية (خبر، مبتدأ، متعلقان…) والمكونات (جار ومجرور، صفة…) ونص الكلمة المقطّع من The Quranic Treebank (NoorBayan) برخصة MIT، وإشعار MIT لازم ييجي مع أي إعادة توزيع، ونصه في licenses/MIT-QuranicTreebank.txt.",
+    "نص الإعراب الكلاسيكي (الدعاس، النحاس، التبيان) مش في النسخة دي، لأنه محتاج ترخيص من ناشره قبل ما ينزل."
+   ],
+   "items": [],
+   "links": [
+    {
+     "label": "Quranic Arabic Corpus",
+     "href": "https://corpus.quran.com"
+    },
+    {
+     "label": "The Quranic Treebank على GitHub",
+     "href": "https://github.com/NoorBayan/Quranic"
+    },
+    {
+     "label": "نص GPL الكامل (Quranic Arabic Corpus)",
+     "href": "licenses/GPL-QuranicArabicCorpus.txt"
+    },
+    {
+     "label": "إشعار MIT (Quranic Treebank)",
+     "href": "licenses/MIT-QuranicTreebank.txt"
+    }
+   ],
+   "license": "licenses/GPL-QuranicArabicCorpus.txt"
+  },
+  {
+   "title": "التذييل",
+   "lines": [
+    "أعداد الآيات في قسم التذييل محسوبة من نص المصحف اللي في التطبيق نفسه."
+   ]
+  },
+  {
+   "title": "المراجع اللي اتاخد منها الكلام",
+   "lines": [
+    "الاقتباسات المنقولة في التذييل من الكتب دي، كما هي، ومن غير تعديل في حروفها. ودي الطبعة والترقيم اللي اتراجع بيه كل كتاب:"
+   ],
+   "items": [
+    {
+     "text": "ملاك التأويل القاطع بذوي الإلحاد والتعطيل — أحمد بن إبراهيم بن الزبير الغرناطي (ت ٧٠٨هـ) — ترقيم الجزء والصفحة كما في المكتبة الشاملة (نشر دار الكتب العلمية) — ٧١ اقتباسًا من ٣٤ موضعًا",
+     "places": [
+      {
+       "v": "1",
+       "p": "13",
+       "url": "https://shamela.ws/index.php/book/1419/7"
+      },
+      {
+       "v": "1",
+       "p": "14",
+       "url": "https://shamela.ws/index.php/book/1419/8"
+      },
+      {
+       "v": "1",
+       "p": "15",
+       "url": "https://shamela.ws/index.php/book/1419/9"
+      },
+      {
+       "v": "1",
+       "p": "24",
+       "url": "https://shamela.ws/index.php/book/1419/18"
+      },
+      {
+       "v": "1",
+       "p": "25",
+       "url": "https://shamela.ws/index.php/book/1419/19"
+      },
+      {
+       "v": "1",
+       "p": "59",
+       "url": "https://shamela.ws/index.php/book/1419/53"
+      },
+      {
+       "v": "1",
+       "p": "60",
+       "url": "https://shamela.ws/index.php/book/1419/54"
+      },
+      {
+       "v": "1",
+       "p": "64",
+       "url": "https://shamela.ws/index.php/book/1419/58"
+      },
+      {
+       "v": "1",
+       "p": "65",
+       "url": "https://shamela.ws/index.php/book/1419/59"
+      },
+      {
+       "v": "1",
+       "p": "69",
+       "url": "https://shamela.ws/index.php/book/1419/63"
+      },
+      {
+       "v": "1",
+       "p": "70",
+       "url": "https://shamela.ws/index.php/book/1419/64"
+      },
+      {
+       "v": "1",
+       "p": "89",
+       "url": "https://shamela.ws/index.php/book/1419/83"
+      },
+      {
+       "v": "1",
+       "p": "90",
+       "url": "https://shamela.ws/index.php/book/1419/84"
+      },
+      {
+       "v": "1",
+       "p": "109",
+       "url": "https://shamela.ws/index.php/book/1419/103"
+      },
+      {
+       "v": "1",
+       "p": "110",
+       "url": "https://shamela.ws/index.php/book/1419/104"
+      },
+      {
+       "v": "1",
+       "p": "125",
+       "url": "https://shamela.ws/index.php/book/1419/119"
+      },
+      {
+       "v": "1",
+       "p": "137",
+       "url": "https://shamela.ws/index.php/book/1419/131"
+      },
+      {
+       "v": "1",
+       "p": "138",
+       "url": "https://shamela.ws/index.php/book/1419/132"
+      },
+      {
+       "v": "1",
+       "p": "148",
+       "url": "https://shamela.ws/index.php/book/1419/142"
+      },
+      {
+       "v": "1",
+       "p": "149",
+       "url": "https://shamela.ws/index.php/book/1419/143"
+      },
+      {
+       "v": "1",
+       "p": "169",
+       "url": "https://shamela.ws/index.php/book/1419/163"
+      },
+      {
+       "v": "1",
+       "p": "170",
+       "url": "https://shamela.ws/index.php/book/1419/164"
+      },
+      {
+       "v": "1",
+       "p": "223",
+       "url": "https://shamela.ws/index.php/book/1419/217"
+      },
+      {
+       "v": "1",
+       "p": "226",
+       "url": "https://shamela.ws/index.php/book/1419/220"
+      },
+      {
+       "v": "1",
+       "p": "227",
+       "url": "https://shamela.ws/index.php/book/1419/221"
+      },
+      {
+       "v": "1",
+       "p": "242",
+       "url": "https://shamela.ws/index.php/book/1419/236"
+      },
+      {
+       "v": "2",
+       "p": "392",
+       "url": "https://shamela.ws/index.php/book/1419/386"
+      },
+      {
+       "v": "2",
+       "p": "397",
+       "url": "https://shamela.ws/index.php/book/1419/391"
+      },
+      {
+       "v": "2",
+       "p": "445",
+       "url": "https://shamela.ws/index.php/book/1419/439"
+      },
+      {
+       "v": "2",
+       "p": "446",
+       "url": "https://shamela.ws/index.php/book/1419/440"
+      },
+      {
+       "v": "2",
+       "p": "468",
+       "url": "https://shamela.ws/index.php/book/1419/462"
+      },
+      {
+       "v": "2",
+       "p": "470",
+       "url": "https://shamela.ws/index.php/book/1419/464"
+      },
+      {
+       "v": "2",
+       "p": "475",
+       "url": "https://shamela.ws/index.php/book/1419/469"
+      },
+      {
+       "v": "2",
+       "p": "476",
+       "url": "https://shamela.ws/index.php/book/1419/470"
+      }
+     ]
+    },
+    {
+     "text": "أسرار التكرار في القرآن (البرهان في توجيه متشابه القرآن) — أبو القاسم الكرماني — كتاب من مجلد واحد، والصفحة بترقيم المكتبة الشاملة — ٢٦ اقتباسًا من ١٦ موضعًا",
+     "places": [
+      {
+       "v": "1",
+       "p": "76",
+       "url": "https://shamela.ws/index.php/book/3580/14"
+      },
+      {
+       "v": "1",
+       "p": "81",
+       "url": "https://shamela.ws/index.php/book/3580/19"
+      },
+      {
+       "v": "1",
+       "p": "82",
+       "url": "https://shamela.ws/index.php/book/3580/20"
+      },
+      {
+       "v": "1",
+       "p": "83",
+       "url": "https://shamela.ws/index.php/book/3580/21"
+      },
+      {
+       "v": "1",
+       "p": "100",
+       "url": "https://shamela.ws/index.php/book/3580/38"
+      },
+      {
+       "v": "1",
+       "p": "137",
+       "url": "https://shamela.ws/index.php/book/3580/75"
+      },
+      {
+       "v": "1",
+       "p": "148",
+       "url": "https://shamela.ws/index.php/book/3580/86"
+      },
+      {
+       "v": "1",
+       "p": "184",
+       "url": "https://shamela.ws/index.php/book/3580/122"
+      },
+      {
+       "v": "1",
+       "p": "187",
+       "url": "https://shamela.ws/index.php/book/3580/125"
+      },
+      {
+       "v": "1",
+       "p": "193",
+       "url": "https://shamela.ws/index.php/book/3580/131"
+      },
+      {
+       "v": "1",
+       "p": "209",
+       "url": "https://shamela.ws/index.php/book/3580/147"
+      },
+      {
+       "v": "1",
+       "p": "210",
+       "url": "https://shamela.ws/index.php/book/3580/148"
+      },
+      {
+       "v": "1",
+       "p": "218",
+       "url": "https://shamela.ws/index.php/book/3580/156"
+      },
+      {
+       "v": "1",
+       "p": "220",
+       "url": "https://shamela.ws/index.php/book/3580/158"
+      },
+      {
+       "v": "1",
+       "p": "222",
+       "url": "https://shamela.ws/index.php/book/3580/160"
+      },
+      {
+       "v": "1",
+       "p": "227",
+       "url": "https://shamela.ws/index.php/book/3580/165"
+      }
+     ]
+    },
+    {
+     "text": "الإتقان في علوم القرآن — جلال الدين السيوطي — ترقيم الجزء والصفحة كما في المكتبة الشاملة — ١٢ اقتباسًا من ٣ مواضع",
+     "places": [
+      {
+       "v": "2",
+       "p": "256",
+       "url": "https://shamela.ws/index.php/book/11728/638"
+      },
+      {
+       "v": "3",
+       "p": "352",
+       "url": "https://shamela.ws/index.php/book/11728/1116"
+      },
+      {
+       "v": "3",
+       "p": "359",
+       "url": "https://shamela.ws/index.php/book/11728/1123"
+      }
+     ]
+    },
+    {
+     "text": "التحرير والتنوير — محمد الطاهر ابن عاشور (ت ١٣٩٣هـ) — ترقيم الجزء والصفحة كما في المكتبة الشاملة (الدار التونسية للنشر) — ١٧ اقتباسًا من ٩ مواضع",
+     "places": [
+      {
+       "v": "5",
+       "p": "228",
+       "url": "https://shamela.ws/index.php/book/9776/2084"
+      },
+      {
+       "v": "9",
+       "p": "277",
+       "url": "https://shamela.ws/index.php/book/9776/3560"
+      },
+      {
+       "v": "11",
+       "p": "307",
+       "url": "https://shamela.ws/index.php/book/9776/4224"
+      },
+      {
+       "v": "26",
+       "p": "150",
+       "url": "https://shamela.ws/index.php/book/9776/8975"
+      },
+      {
+       "v": "26",
+       "p": "151",
+       "url": "https://shamela.ws/index.php/book/9776/8976"
+      },
+      {
+       "v": "26",
+       "p": "154",
+       "url": "https://shamela.ws/index.php/book/9776/8979"
+      },
+      {
+       "v": "26",
+       "p": "164",
+       "url": "https://shamela.ws/index.php/book/9776/8989"
+      },
+      {
+       "v": "26",
+       "p": "166",
+       "url": "https://shamela.ws/index.php/book/9776/8991"
+      },
+      {
+       "v": "26",
+       "p": "186",
+       "url": "https://shamela.ws/index.php/book/9776/9011"
+      }
+     ]
+    },
+    {
+     "text": "البرهان في علوم القرآن — بدر الدين الزركشي — ترقيم الجزء والصفحة كما في المكتبة الشاملة — ٤ اقتباسات من ٤ مواضع",
+     "places": [
+      {
+       "v": "1",
+       "p": "88",
+       "url": "https://shamela.ws/index.php/book/11436/105"
+      },
+      {
+       "v": "1",
+       "p": "89",
+       "url": "https://shamela.ws/index.php/book/11436/106"
+      },
+      {
+       "v": "4",
+       "p": "123",
+       "url": "https://shamela.ws/index.php/book/11436/1621"
+      },
+      {
+       "v": "4",
+       "p": "126",
+       "url": "https://shamela.ws/index.php/book/11436/1624"
+      }
+     ]
+    }
+   ],
+   "lines_after": [
+    "الاقتباسات دي مرتبطة بخواتيم الآيات اللي بتتكرر، وبتظهر في تبويب «التذييل» لما تفتح آية. الكتاب والصفحة مكتوبين تحت كل اقتباس في سطر صغير، والباقي هنا."
+   ]
+  },
+  {
+   "title": "اقتباسات التشجيع والأحاديث",
+   "lines": [
+    "أقوال السلف والأحاديث اللي بتظهر في المراجعة والتسميع، كل واحد منها مكتوب تحته الكتاب والصفحة اللي اتاخد منها.",
+    "الأحاديث بترقيم sunnah.com، والكتب بترقيم المكتبة الشاملة، والقول اللي وصل عن طريق كتاب وسيط مكتوب معاه الكتاب الوسيط."
+   ]
+  },
+  {
+   "title": "الاقتباسات والتشجيع",
+   "lines": [
+    "الأقوال والأحاديث في التطبيق اقتباسات قصيرة منقولة كما هي. الكتب وطبعاتها مكتوبة مرة واحدة في قسم «المراجع» فوق، وتحت كل اقتباس اسم الكتاب والصفحة بس."
+   ]
+  },
+  {
+   "title": "الخطوط",
+   "lines": [
+    "الخطوط دي جزء من التطبيق، ومنشورة برخصة SIL Open Font License 1.1 (OFL)."
+   ],
+   "fonts": [
+    {
+     "name": "Amiri Quran",
+     "copyright": "Copyright 2010-2022 The Amiri Quran Project Authors (https://github.com/aliftype/amiri)",
+     "license": "licenses/OFL-AmiriQuran.txt",
+     "version": "1.003"
+    },
+    {
+     "name": "IBM Plex Sans Arabic",
+     "copyright": "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
+     "license": "licenses/OFL-IBMPlexSansArabic.txt"
+    }
+   ]
+  },
+  {
+   "title": "الأيقونات",
+   "lines": [
+    "أيقونات التطبيق مرسومة خصيصًا له."
+   ]
+  },
+  {
+   "title": "درس التجويد",
+   "lines": [
+    "التجويد بيتاخد بالتلقي على شيخ. الشرح هنا للتقريب والمتابعة، ومش بديل عن التلقي والمشافهة.",
+    "شرح الدرس مكتوب لصاحب التطبيق. أبيات المتن من تحفة الأطفال للإمام الجمزوري، منقولة من نسختين منشورتين على الإنترنت بيتطابقوا. أمثلة الدرس من نص المصحف اللي في التطبيق."
+   ]
+  }
+ ]
+}

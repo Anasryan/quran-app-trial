@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>طلابي — نسخة المعلم</title>
+<meta name="theme-color" content="#faf6ee">
+<style>
+@font-face{font-family:"Plex Arabic";src:url(./fonts/plex-arabic-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Arabic";src:url(./fonts/plex-arabic-600.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--bg:#faf6ee;--bg-soft:#fffdf8;--ink:#26251f;--ink-soft:#7c725f;--line:#e7dfcc;--gold:#8a6d2f;--gold-soft:#f6ecd6;--accent:#1f4a3c;--accent-soft:#e6efe9;--red:#8f3a2f}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Plex Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;font-size:15px}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 48px}
+.hd{display:flex;align-items:center;gap:10px;margin:6px 0 16px}
+.hd .back{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold);text-decoration:none;font-size:17px;line-height:1}
+.hd h1{margin:0;font-size:19px;font-weight:600}
+.hd small{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:3px;font-weight:400}
+.card{background:var(--bg-soft);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin:0 0 14px}
+.card h2{margin:0 0 10px;font-size:13px;color:var(--ink-soft);font-weight:600;letter-spacing:.2px}
+.row{display:flex;gap:8px}
+.fld{flex:1;min-width:0}
+.fld.nm{flex:2}
+label{display:block;font-size:11.5px;color:var(--ink-soft);margin:0 2px 5px}
+input{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 12px;font-family:inherit;font-size:15px;color:var(--ink);-webkit-appearance:none;appearance:none}
+input::placeholder{color:#b6ac97}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{border:0;background:var(--accent);color:#f3eddf;border-radius:12px;padding:11px 16px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.45;cursor:default;transform:none}
+.add{margin-top:10px;display:flex;align-items:center;gap:10px}
+.add .btn{flex:1}
+.err{color:var(--red);font-size:12px;margin:8px 2px 0;min-height:0}
+.ok{color:var(--accent);font-size:12px;margin:8px 2px 0;min-height:0}
+.list-hd{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 9px}
+.list-hd h2{margin:0;font-size:14px;font-weight:600}
+.chip{background:var(--gold-soft);color:var(--gold);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.st{display:flex;align-items:center;gap:11px;background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:0 0 9px}
+.av{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:16px;font-weight:600}
+.st .who{flex:1;min-width:0}
+.st .nm2{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .meta{font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+.acts{display:flex;gap:6px;flex:none}
+.ib{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#a3977e;font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ib.ed:active{background:var(--accent-soft);color:var(--accent)}
+.ib.del:active{background:#f7ece9;color:var(--red)}
+.st.editing{display:block;padding:12px}
+.st.editing .edit-row{display:flex;gap:8px}
+.st.editing .fld{flex:1}
+.st.editing .fld.nm{flex:1.7}
+.st.editing input{padding:9px 11px;font-size:14.5px;border-radius:10px}
+.st.editing .edit-acts{display:flex;gap:8px;margin-top:9px}
+.st.editing .btn{flex:1;padding:9px 12px;font-size:13.5px;border-radius:10px}
+.mini{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-family:inherit;font-size:13px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.mini.go{background:var(--red);border-color:var(--red);color:#fff}
+.confirm{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.confirm .q{flex:1;font-size:13px;color:var(--red)}
+.empty{border:1.5px dashed #d9cdb2;border-radius:16px;padding:26px 16px;text-align:center;color:var(--ink-soft);font-size:13px;line-height:1.7}
+.empty b{display:block;color:var(--ink);font-size:14px;margin-bottom:3px;font-weight:600}
+.bk .row2{display:flex;gap:8px}
+.bk .mini{flex:1;text-align:center;padding:11px 10px;font-size:13.5px}
+.bk small{display:block;margin:9px 2px 0;font-size:11.5px;color:var(--ink-soft);line-height:1.7}
+.impbox{border:1px solid var(--line);background:#fffdf6;border-radius:12px;padding:10px 11px;margin:10px 0 0}
+.impq{font-size:13px;line-height:1.6;margin:0 0 9px}
+.impq b{font-weight:600}
+.warn{margin:10px 0 0;padding:9px 11px;border-radius:11px;background:#fbf0ec;border:1px solid #edd6cd;color:#7d3527;font-size:11.5px;line-height:1.75}
+.foot{margin:22px 2px 0;font-size:11.5px;color:var(--ink-soft);line-height:1.7}
+.toast{position:fixed;inset-inline:14px;bottom:16px;max-width:612px;margin:0 auto;background:#26251f;color:#f6efe0;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transform:translateY(14px);transition:opacity .18s,transform .18s;pointer-events:none}
+.toast.on{opacity:1;transform:none;pointer-events:auto}
+.toast span{flex:1}
+.toast button{background:none;border:0;color:#e8cf95;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:2px 4px}
+.toast button[hidden]{display:none}
+body.in-stu #addCard,body.in-stu .list-hd,body.in-stu #list,body.in-stu .bk,body.in-stu .foot{display:none}
+.stu-hd{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.stu-hd .back2{width:34px;height:34px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold);font-size:17px;line-height:1;cursor:pointer;font-family:inherit}
+.stu-hd h1{margin:0;font-size:19px;font-weight:600}
+.stu-hd small{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:3px;font-weight:400}
+.stu-av{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:19px;font-weight:600}
+.seg{display:flex;gap:6px;margin-top:2px}
+.seg button{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 6px;font-family:inherit;font-size:12.5px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#f3eddf;border-color:var(--accent)}
+.seg button.on[data-r="جيد"]{background:#8a6d2f;border-color:#8a6d2f}
+.seg button.on[data-r="محتاج مراجعة"]{background:var(--red);border-color:var(--red)}
+.ss{display:flex;align-items:flex-start;gap:10px;background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:0 0 9px}
+.ss .sbody{flex:1;min-width:0}
+.ss .swhat{font-size:14.5px;line-height:1.5;word-break:break-word}
+.ss .smeta{font-size:11.5px;color:var(--ink-soft);margin-top:4px}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;margin-inline-start:6px;vertical-align:1px}
+.stars{display:inline-flex;gap:1px;margin-inline-start:6px;vertical-align:1px;direction:ltr}
+.stars span{color:#d9c89a;font-size:12.5px}
+.stars span.f{color:#c9a227}
+.starpick{display:flex;gap:2px;margin-top:4px;direction:ltr;justify-content:flex-end}
+.starpick button{background:none;border:none;font-size:25px;line-height:1;color:#d9c89a;cursor:pointer;padding:2px 5px;font-family:inherit}
+.starpick button.f{color:#c9a227}
+.rprev{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.rsum{font-size:12.5px;color:var(--ink-soft);line-height:1.6}
+.tag.g{background:var(--accent-soft);color:var(--accent)}
+.tag.m{background:var(--gold-soft);color:var(--gold)}
+.tag.b{background:#f7ece9;color:var(--red)}
+.ss .del2{border:0;background:none;color:#b3a68c;font-size:15px;cursor:pointer;padding:2px 4px;line-height:1}
+.ss .del2:active{color:var(--red)}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <a class="back" href="./index.html" aria-label="رجوع">←</a>
+    <div>
+      <h1>طلابي</h1>
+      <small>نسخة المعلم · البيانات متخزنة على الجهاز ده</small>
+    </div>
+  </div>
+
+  <div class="card" id="addCard">
+    <h2>أضف طالب</h2>
+    <div class="row">
+      <div class="fld nm"><label for="nm">الاسم</label><input id="nm" type="text" placeholder="اسم الطالب" autocomplete="off" maxlength="40" enterkeyhint="next"></div>
+      <div class="fld"><label for="ag">السن</label><input id="ag" type="text" inputmode="numeric" placeholder="مثال ٩" autocomplete="off" maxlength="3" enterkeyhint="done"></div>
+    </div>
+    <div class="add"><button class="btn" id="addBtn" disabled>إضافة الطالب</button></div>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+
+  <div class="list-hd"><h2>الطلاب</h2><div class="chip" id="count">٠</div></div>
+  <div id="list"></div>
+  <div id="stu" hidden></div>
+
+  <div class="card bk" style="margin-top:18px">
+    <h2>نسخة احتياطية</h2>
+    <div class="row2">
+      <button class="mini" id="expBtn" type="button">تصدير ملف</button>
+      <button class="mini" id="impBtn" type="button">استيراد ملف</button>
+    </div>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <div class="impbox" id="impBox" hidden>
+      <div class="impq" id="impQ"></div>
+      <div class="row2" id="impActs"></div>
+    </div>
+    <div class="ok" id="bkmsg" role="status"></div>
+    <div class="warn">الملف مش مشفّر: فيه أسماء الطلاب وأعمارهم كنص عادي، أي حد يفتحه يقدر يقراه. احفظه في مكان أمين.</div>
+  </div>
+
+  <div class="foot">مفيش حسابات ولا سيرفر، فالقايمة عايشة في المتصفح ده. الحذف بياخد الطالب من القايمة بس.</div>
+</div>
+
+<div class="toast" id="toast"><span id="toastTxt"></span><button id="undo" type="button">تراجع</button></div>
+
+<script>
+(function(){
+  var KEY = 'ahl.teacher.students.v1';
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return AR[+d]; }); }
+  function toLatin(s){ return String(s).replace(/[٠-٩]/g, function(d){ return String(AR.indexOf(d)); }).replace(/[۰-۹]/g, function(d){ return String(d.charCodeAt(0)-0x6F0); }); }
+  function load(){
+    try { var v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(function(s){ return s && s.name; }) : []; }
+    catch(e){ return []; }
+  }
+  function save(list){
+    try { localStorage.setItem(KEY, JSON.stringify(list)); return true; }
+    catch(e){ return false; }
+  }
+  function norm(s){ return String(s).trim().replace(/\s+/g,' '); }
+  function key(s){ return toLatin(norm(s)).toLowerCase(); }
+  function uniqueName(name, exists){
+    if (!exists(name)) return name;
+    var n = 2, cand;
+    do { cand = name + ' ' + ar(n); n++; } while (exists(cand));
+    return cand;
+  }
+
+  var students = load();
+
+  var SKEY = 'ahl.teacher.sessions.v1';
+  function loadSessions(){ try { var v = JSON.parse(localStorage.getItem(SKEY) || '{}'); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; } catch(e){ return {}; } }
+  function saveSessions(){ try { localStorage.setItem(SKEY, JSON.stringify(sessions)); return true; } catch(e){ return false; } }
+  var sessions = loadSessions();
+  function sessOf(id){ return (sessions[id] || []).slice().sort(function(a,b){ return String(b.at).localeCompare(String(a.at)); }); }
+  function sortList(){ students.sort(function(a,b){ return String(a.name).localeCompare(String(b.name),'ar'); }); }
+  sortList();
+  var lastDeleted = null;
+  var timer = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var nm = $('nm'), ag = $('ag'), addBtn = $('addBtn'), err = $('err');
+  var list = $('list'), count = $('count');
+  var toast = $('toast'), toastTxt = $('toastTxt'), undoBtn = $('undo');
+  var bkmsg = $('bkmsg'), file = $('file');
+
+  function plural(n){
+    if (n === 1) return 'طالب واحد';
+    if (n === 2) return 'طالبان';
+    if (n >= 3 && n <= 10) return ar(n) + ' طلاب';
+    return ar(n) + ' طالب';
+  }
+  function refreshInputs(){
+    var name = nm.value.trim();
+    var age = toLatin(ag.value).replace(/[^0-9]/g, '');
+    addBtn.disabled = name.length === 0;
+    if (age !== ag.value) ag.value = age;
+  }
+  function showError(msg){ err.textContent = msg || ''; }
+  function showToast(text, undoFn, ms){
+    toastTxt.textContent = text;
+    undoBtn.hidden = !undoFn;
+    undoBtn.onclick = undoFn || null;
+    toast.classList.add('on');
+    clearTimeout(timer);
+    timer = setTimeout(function(){ toast.classList.remove('on'); lastDeleted = null; }, ms || 2600);
+  }
+
+  function render(){
+    sortList();
+    count.textContent = plural(students.length);
+    list.innerHTML = '';
+    if (!students.length){
+      var e = document.createElement('div');
+      e.className = 'empty';
+      e.innerHTML = '<b>مفيش طلاب لسه</b>اكتب اسم الطالب وسنه فوق واضغط «إضافة الطالب».';
+      list.appendChild(e);
+      return;
+    }
+    students.forEach(function(s){
+      list.appendChild(rowFor(s));
+    });
+  }
+
+  function icon(kind){
+    var d = kind === 'edit'
+      ? '<path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'
+      : (kind === 'log'
+        ? '<path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/>'
+        : '<path d="M6 6l12 12M18 6L6 18"/>');
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ib ' + (kind === 'edit' ? 'ed' : (kind === 'log' ? 'lg' : 'del'));
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+    return b;
+  }
+
+  function rowFor(s){
+    var row = document.createElement('div');
+    row.className = 'st';
+    row.setAttribute('data-id', s.id);
+
+    var av = document.createElement('div');
+    av.className = 'av';
+    av.textContent = norm(s.name).charAt(0);
+
+    var who = document.createElement('div');
+    who.className = 'who';
+    var n = document.createElement('div'); n.className = 'nm2'; n.textContent = s.name;
+    var m = document.createElement('div'); m.className = 'meta';
+    m.textContent = s.age ? 'السن ' + ar(s.age) : 'السن مش متسجل';
+    who.appendChild(n); who.appendChild(m);
+
+    var acts = document.createElement('div');
+    acts.className = 'acts';
+    var ed = icon('edit');
+    ed.setAttribute('aria-label', 'تعديل ' + s.name);
+    ed.addEventListener('click', function(){ editRow(row, s); });
+    var del = icon('delete');
+    del.setAttribute('aria-label', 'حذف ' + s.name);
+    del.addEventListener('click', function(){ askDelete(row, s); });
+    var lg = icon('log');
+    lg.setAttribute('aria-label', 'سجل جلسات ' + s.name);
+    lg.addEventListener('click', function(){ openStudent(s); });
+    acts.appendChild(lg); acts.appendChild(ed); acts.appendChild(del);
+
+    row.appendChild(av); row.appendChild(who); row.appendChild(acts);
+    return row;
+  }
+
+  function editRow(row, s){
+    row.className = 'st editing';
+    row.innerHTML = '';
+    var line = document.createElement('div');
+    line.className = 'edit-row';
+
+    var f1 = document.createElement('div'); f1.className = 'fld nm';
+    var l1 = document.createElement('label'); l1.textContent = 'الاسم';
+    var i1 = document.createElement('input'); i1.type = 'text'; i1.value = s.name; i1.maxLength = 40; i1.setAttribute('autocomplete','off');
+    f1.appendChild(l1); f1.appendChild(i1);
+
+    var f2 = document.createElement('div'); f2.className = 'fld';
+    var l2 = document.createElement('label'); l2.textContent = 'السن';
+    var i2 = document.createElement('input'); i2.type = 'text'; i2.inputMode = 'numeric'; i2.maxLength = 3; i2.value = s.age ? ar(s.age) : '';
+    f2.appendChild(l2); f2.appendChild(i2);
+
+    line.appendChild(f1); line.appendChild(f2);
+
+    var msg = document.createElement('div'); msg.className = 'err';
+
+    var acts = document.createElement('div'); acts.className = 'edit-acts';
+    var saveB = document.createElement('button'); saveB.type = 'button'; saveB.className = 'btn'; saveB.textContent = 'حفظ';
+    var cancelB = document.createElement('button'); cancelB.type = 'button'; cancelB.className = 'mini'; cancelB.textContent = 'إلغاء';
+    acts.appendChild(saveB); acts.appendChild(cancelB);
+
+    row.appendChild(line); row.appendChild(msg); row.appendChild(acts);
+    i1.focus(); i1.setSelectionRange(i1.value.length, i1.value.length);
+
+    cancelB.addEventListener('click', render);
+    i1.addEventListener('input', function(){ msg.textContent = ''; });
+    i2.addEventListener('input', function(){
+      msg.textContent = '';
+      var v = toLatin(i2.value).replace(/[^0-9]/g, '');
+      if (v !== i2.value) i2.value = v;
+    });
+    i1.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); i2.focus(); } });
+    i2.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); commit(); } });
+    saveB.addEventListener('click', commit);
+
+    function commit(){
+      var name = norm(i1.value);
+      var ageRaw = toLatin(i2.value).replace(/[^0-9]/g, '');
+      if (!name){ msg.textContent = 'الاسم ما ينفعش يبقى فاضي.'; i1.focus(); return; }
+      if (name.length < 2){ msg.textContent = 'الاسم قصير جدًا.'; i1.focus(); return; }
+      var clash = students.some(function(x){ return x.id !== s.id && key(x.name) === key(name); });
+      var age = null;
+      if (ageRaw){
+        age = parseInt(ageRaw, 10);
+        if (!(age >= 3 && age <= 99)){ msg.textContent = 'السن لازم يكون بين ٣ و٩٩.'; i2.focus(); return; }
+      }
+      s.name = name; s.age = age;
+      if (!save(students)){ msg.textContent = 'المتصفح رافض يخزّن التعديل.'; return; }
+      render();
+      showToast(clash ? 'اتحفظ التعديل، وفيه طالب تاني بنفس الاسم' : ('اتحفظ تعديل ' + s.name));
+    }
+  }
+
+  function askDelete(row, s){
+    row.innerHTML = '';
+    var box = document.createElement('div');
+    box.className = 'confirm';
+    var q = document.createElement('div');
+    q.className = 'q';
+    q.textContent = 'تحذف ' + s.name + '؟';
+    var no = document.createElement('button');
+    no.className = 'mini'; no.type = 'button'; no.textContent = 'رجوع';
+    var yes = document.createElement('button');
+    yes.className = 'mini go'; yes.type = 'button'; yes.textContent = 'حذف';
+    no.addEventListener('click', function(){ render(); });
+    yes.addEventListener('click', function(){ doDelete(s); });
+    box.appendChild(q); box.appendChild(no); box.appendChild(yes);
+    row.appendChild(box);
+  }
+
+  function doDelete(s){
+    var at = students.findIndex(function(x){ return x.id === s.id; });
+    lastDeleted = { s: s, at: Math.max(0, at) };
+    students = students.filter(function(x){ return x.id !== s.id; });
+    save(students);
+    render();
+    showToast('اتحذف ' + s.name, function(){
+      if (!lastDeleted) return;
+      students.splice(Math.min(lastDeleted.at, students.length), 0, lastDeleted.s);
+      save(students);
+      lastDeleted = null;
+      toast.classList.remove('on');
+      render();
+    }, 6000);
+  }
+
+  function add(){
+    var name = norm(nm.value);
+    var ageRaw = toLatin(ag.value).replace(/[^0-9]/g, '');
+    showError('');
+    if (!name){ showError('اكتب اسم الطالب الأول.'); nm.focus(); return; }
+    if (name.length < 2){ showError('الاسم قصير جدًا.'); nm.focus(); return; }
+    var finalName = uniqueName(name, function(c){ return students.some(function(x){ return key(x.name) === key(c); }); });
+    var age = null;
+    if (ageRaw){
+      age = parseInt(ageRaw, 10);
+      if (!(age >= 3 && age <= 99)){ showError('السن لازم يكون بين ٣ و٩٩.'); ag.focus(); return; }
+    }
+    var s = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: finalName, age: age, addedAt: new Date().toISOString() };
+    students.push(s);
+    if (!save(students)){ showError('المتصفح رافض يخزّن. اتأكد إن التخزين مش مقفول.'); students.pop(); return; }
+    nm.value = ''; ag.value = '';
+    refreshInputs();
+    render();
+    if (finalName !== name) showToast('اتسجل باسم ' + finalName);
+    nm.focus();
+  }
+
+  // تصدير
+  $('expBtn').addEventListener('click', function(){
+    bkmsg.textContent = '';
+    if (!students.length){ bkmsg.textContent = 'مفيش طلاب تصدّرهم.'; return; }
+    var payload = {
+      app: 'ahl-alquran',
+      kind: 'students',
+      version: 3,
+      exportedAt: new Date().toISOString(),
+      students: students.map(function(s){ return { id: s.id, name: s.name, age: s.age, sessions: sessOf(s.id).map(function(r){ return { id: r.id, at: r.at, what: r.what, rating: r.rating, stars: (r.stars >= 1 && r.stars <= 5) ? r.stars : null }; }) }; })
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var d = new Date();
+    var name = 'tullab-' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + '.json';
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    bkmsg.textContent = 'اتصدّر ' + name + ' فيه ' + plural(students.length) + '.';
+  });
+
+  // استيراد: اختيار إضافة أو استبدال
+  var impBox = $('impBox'), impQ = $('impQ'), impActs = $('impActs');
+  var pending = null;
+
+  function newId(){ return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function closeImp(){ impBox.hidden = true; pending = null; impActs.innerHTML = ''; }
+  function mkBtn(label, cls, fn){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'mini' + (cls ? ' ' + cls : ''); b.textContent = label;
+    b.addEventListener('click', fn);
+    return b;
+  }
+  function msg(text, color){ bkmsg.style.color = color || 'var(--accent)'; bkmsg.textContent = text; }
+
+  function validId(v){ return (typeof v === 'string' && /^[A-Za-z0-9_-]{2,48}$/.test(v)) ? v : null; }
+  function clean(arr){
+    var out = [], bad = 0, seen = {};
+    arr.forEach(function(it){
+      var n = norm(it && (it.name || it.n) || '');
+      if (!n || n.length < 2){ bad++; return; }
+      var sid = validId(it.id);
+      if (sid){ if (seen[sid]) return; seen[sid] = 1; }
+      var a2 = toLatin(it.age == null ? '' : it.age).replace(/[^0-9]/g, '');
+      var age = a2 ? parseInt(a2, 10) : null;
+      if (age != null && !(age >= 3 && age <= 99)) age = null;
+      var ss = [], sseen = {};
+      if (Array.isArray(it.sessions)) it.sessions.forEach(function(r){
+        if (!r || !r.what || !r.at) return;
+        var rt = (r.rating === 'ممتاز' || r.rating === 'جيد' || r.rating === 'محتاج مراجعة') ? r.rating : 'جيد';
+        var stn = parseInt(r.stars, 10); if (!(stn >= 1 && stn <= 5)) stn = null;
+        var rid = validId(r.id);
+        if (rid){ if (sseen[rid]) return; sseen[rid] = 1; }
+        ss.push({ id: rid, at: String(r.at), what: norm(r.what), rating: rt, stars: stn });
+      });
+      out.push({ id: sid, name: n, age: age, addedAt: new Date().toISOString(), _s: ss });
+    });
+    return { list: out, bad: bad };
+  }
+
+  function mergeSessionsInto(ex, s){
+    var arr = sessions[ex.id] = sessions[ex.id] || [];
+    var n = 0;
+    (s._s || []).forEach(function(r){
+      var dup = r.id ? arr.some(function(y){ return y.id === r.id; }) : arr.some(function(y){ return y.at === r.at && y.what === r.what; });
+      if (dup) return;
+      arr.push({ id: r.id || newId(), at: r.at, what: r.what, rating: r.rating, stars: r.stars }); n++;
+    });
+    return n;
+  }
+  function addIncoming(s, nm){
+    var ns = { id: s.id || newId(), name: nm, age: s.age, addedAt: s.addedAt };
+    students.push(ns);
+    sessions[ns.id] = (s._s || []).map(function(r){ return { id: r.id || newId(), at: r.at, what: r.what, rating: r.rating, stars: r.stars }; });
+  }
+  function nameExists(c){ return students.some(function(x){ return key(x.name) === key(c); }); }
+  function mergeIn(list){
+    var added = 0, skipped = 0, addedSess = 0, i = 0;
+    function finish(){
+      if (added) save(students);
+      if (added || addedSess) saveSessions();
+      render(); closeImp();
+      var bits = [];
+      if (added) bits.push(added === 1 ? 'اتضاف طالب واحد' : (added === 2 ? 'اتضاف طالبين' : 'اتضاف ' + ar(added) + ' طلاب'));
+      if (skipped) bits.push(ar(skipped) + ' موجودين قبل كده');
+      msg(bits.length ? bits.join(' · ') : 'مفيش جديد في الملف.', added ? 'var(--accent)' : 'var(--ink-soft)');
+    }
+    function step(){
+      if (i >= list.length){ finish(); return; }
+      var s = list[i++];
+      if (s.id){
+        var ex = students.filter(function(x){ return x.id === s.id; })[0];
+        if (ex){ skipped++; addedSess += mergeSessionsInto(ex, s); step(); return; }
+        addIncoming(s, uniqueName(s.name, nameExists)); added++; step(); return;
+      }
+      var match = students.filter(function(x){ return key(x.name) === key(s.name); })[0];
+      if (!match){ addIncoming(s, s.name); added++; step(); return; }
+      impQ.textContent = '\u00ab' + s.name + '\u00bb موجود في القايمة' + (match.age ? ' (السن ' + ar(match.age) + ')' : '') + '. الطالب اللي في الملف هو نفسه ولا حد تاني؟';
+      impActs.innerHTML = '';
+      impActs.appendChild(mkBtn('هو نفسه', 'go', function(){ skipped++; addedSess += mergeSessionsInto(match, s); step(); }));
+      impActs.appendChild(mkBtn('حد تاني', '', function(){ addIncoming(s, uniqueName(s.name, nameExists)); added++; step(); }));
+    }
+    step();
+  }
+  function askReplace(list){
+    var before = students.length;
+    impQ.innerHTML = 'متأكد؟ هتتمسح القايمة الحالية (' + (before === 1 ? 'طالب واحد' : (before === 2 ? 'طالبان' : ar(before) + ' طلاب')) + ') ويتحط مكانها ' + (list.length === 1 ? 'طالب واحد' : (list.length === 2 ? 'طالبين' : ar(list.length) + ' طلاب')) + '. مش هينفع نرجّعها بعد كده.';
+    impActs.innerHTML = '';
+    impActs.appendChild(mkBtn('استبدال نهائي', 'go', function(){
+      var fresh = list.map(function(s){ return { id: s.id || newId(), name: s.name, age: s.age, addedAt: s.addedAt, _s: s._s }; });
+      var taken = [];
+      fresh.forEach(function(s){
+        s.name = uniqueName(s.name, function(c){ return taken.some(function(t){ return key(t) === key(c); }); });
+        taken.push(s.name);
+      });
+      students = fresh.map(function(s){ return { id: s.id, name: s.name, age: s.age, addedAt: s.addedAt }; });
+      sessions = {};
+      fresh.forEach(function(s){ sessions[s.id] = (s._s || []).map(function(r){ return { id: r.id || newId(), at: r.at, what: r.what, rating: r.rating, stars: r.stars }; }); });
+      save(students); saveSessions(); render(); closeImp();
+      msg('اتستبدلت القايمة. بقى فيها ' + (students.length === 1 ? 'طالب واحد' : (students.length === 2 ? 'طالبين' : ar(students.length) + ' طلاب')) + '.');
+    }));
+    impActs.appendChild(mkBtn('رجوع', '', function(){ askChoice(list); }));
+  }
+
+  function askChoice(list){
+    impQ.innerHTML = 'الملف فيه <b>' + (list.length === 1 ? 'طالب واحد' : (list.length === 2 ? 'طالبين' : ar(list.length) + ' طلاب')) + '</b>. تعمل إيه؟';
+    impActs.innerHTML = '';
+    impActs.appendChild(mkBtn('أضف للقايمة', '', function(){ mergeIn(list); }));
+    impActs.appendChild(mkBtn('استبدل القايمة', 'go', function(){ askReplace(list); }));
+    impActs.appendChild(mkBtn('إلغاء', '', closeImp));
+  }
+
+  $('impBtn').addEventListener('click', function(){ bkmsg.textContent = ''; file.value = ''; file.click(); });
+  file.addEventListener('change', function(){
+    var f = file.files && file.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var data;
+      try { data = JSON.parse(String(reader.result)); }
+      catch(e){ msg('الملف مش مقروء، اتأكد إنه ملف JSON.', 'var(--red)'); return; }
+      var arr = Array.isArray(data) ? data : (data && Array.isArray(data.students) ? data.students : null);
+      if (!arr){ msg('الملف مش ملف طلاب من التطبيق.', 'var(--red)'); return; }
+      var c = clean(arr);
+      if (!c.list.length){ msg('الملف فاضي أو مفيش فيه أسماء سليمة، فمش هيتمسح حاجة.', 'var(--red)'); return; }
+      pending = c.list;
+      askChoice(c.list);
+      impBox.hidden = false;
+      if (c.bad) msg(ar(c.bad) + ' سطر في الملف مش سليم وهيتشال.', 'var(--ink-soft)');
+    };
+    reader.onerror = function(){ msg('تعذر قراءة الملف.', 'var(--red)'); };
+    reader.readAsText(f);
+  });
+
+  nm.addEventListener('input', function(){ showError(''); refreshInputs(); });
+  ag.addEventListener('input', function(){ showError(''); refreshInputs(); });
+  nm.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); ag.focus(); } });
+  ag.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); add(); } });
+  addBtn.addEventListener('click', add);
+
+  // ---- سجل جلسات الطالب ----
+  var stuEl = $('stu'), curId = null, savedScroll = 0;
+
+  function fmtAt(iso){
+    var dt = new Date(iso);
+    if (isNaN(dt.getTime())) return '';
+    var ds, ts;
+    try { ds = dt.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    catch(e){ ds = dt.getDate() + '/' + (dt.getMonth() + 1) + '/' + dt.getFullYear(); }
+    try { ts = dt.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); }
+    catch(e){ ts = dt.getHours() + ':' + dt.getMinutes(); }
+    return ds + ' · ' + ts;
+  }
+  function nowLocal(){
+    var d = new Date();
+    function p(n){ return ('0' + n).slice(-2); }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function tagClass(r){ return r === 'ممتاز' ? 'g' : (r === 'جيد' ? 'm' : 'b'); }
+
+  function openStudent(s){
+    curId = s.id;
+    savedScroll = window.scrollY || 0;
+    document.body.classList.add('in-stu');
+    stuEl.hidden = false;
+    renderStudent();
+    window.scrollTo(0, 0);
+  }
+  function backToList(){
+    curId = null;
+    document.body.classList.remove('in-stu');
+    stuEl.hidden = true;
+    stuEl.innerHTML = '';
+    render();
+    window.scrollTo(0, savedScroll);
+  }
+
+  function renderStudent(){
+    var s = students.filter(function(x){ return x.id === curId; })[0];
+    if (!s){ backToList(); return; }
+    var rows = sessOf(s.id);
+    stuEl.innerHTML = '';
+
+    var hd = document.createElement('div'); hd.className = 'stu-hd';
+    var bk = document.createElement('button');
+    bk.type = 'button'; bk.className = 'back2'; bk.setAttribute('aria-label', 'رجوع للقايمة'); bk.textContent = '\u2192';
+    bk.addEventListener('click', backToList);
+    var av = document.createElement('div'); av.className = 'stu-av'; av.textContent = norm(s.name).charAt(0);
+    var hw = document.createElement('div');
+    var h1 = document.createElement('h1'); h1.textContent = s.name;
+    var sm = document.createElement('small');
+    sm.textContent = (s.age ? 'السن ' + ar(s.age) + ' · ' : '') + (rows.length ? (rows.length === 1 ? 'جلسة واحدة' : (rows.length === 2 ? 'جلستان' : ar(rows.length) + ' جلسات')) : 'مفيش جلسات لسه');
+    var starred = rows.filter(function(r){ return r.stars >= 1 && r.stars <= 5; });
+    if (starred.length){
+      var avg = starred.reduce(function(a2, r){ return a2 + r.stars; }, 0) / starred.length;
+      sm.textContent += ' · \u2605 ' + ar(Math.round(avg * 10) / 10).replace('.', '\u066b');
+    }
+    hw.appendChild(h1); hw.appendChild(sm);
+    hd.appendChild(bk); hd.appendChild(av); hd.appendChild(hw);
+    var ts = document.createElement('a');
+    ts.href = './tasmee.html?student=' + encodeURIComponent(s.id);
+    ts.className = 'mini'; ts.style.textDecoration = 'none'; ts.style.flex = 'none';
+    ts.textContent = 'تسميع';
+    hd.appendChild(ts);
+    stuEl.appendChild(hd);
+
+    var card = document.createElement('div'); card.className = 'card';
+    var t2 = document.createElement('h2'); t2.textContent = 'جلسة جديدة'; card.appendChild(t2);
+
+    var f1 = document.createElement('div'); f1.className = 'fld';
+    var l1 = document.createElement('label'); l1.textContent = 'التاريخ والوقت';
+    var i1 = document.createElement('input'); i1.type = 'datetime-local'; i1.value = nowLocal();
+    f1.appendChild(l1); f1.appendChild(i1);
+
+    var f2 = document.createElement('div'); f2.className = 'fld'; f2.style.marginTop = '9px';
+    var l2 = document.createElement('label'); l2.textContent = 'اللي اتسمّع';
+    var i2 = document.createElement('input'); i2.type = 'text'; i2.placeholder = 'مثال: البقرة ١–١٠، أو درس المدود'; i2.maxLength = 120;
+    f2.appendChild(l2); f2.appendChild(i2);
+
+    var f3 = document.createElement('div'); f3.className = 'fld'; f3.style.marginTop = '9px';
+    var l3 = document.createElement('label'); l3.textContent = 'التقييم';
+    var seg = document.createElement('div'); seg.className = 'seg';
+    var picked = null;
+    ['ممتاز', 'جيد', 'محتاج مراجعة'].forEach(function(r){
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = r; b.setAttribute('data-r', r);
+      b.addEventListener('click', function(){
+        picked = r;
+        [].forEach.call(seg.children, function(x){ x.classList.toggle('on', x === b); });
+        err3.textContent = ''; sync();
+      });
+      seg.appendChild(b);
+    });
+    f3.appendChild(l3); f3.appendChild(seg);
+
+    var f4 = document.createElement('div'); f4.className = 'fld'; f4.style.marginTop = '9px';
+    var l4 = document.createElement('label'); l4.textContent = 'النجوم (اختياري)';
+    var sp = document.createElement('div'); sp.className = 'starpick';
+    var starsPicked = null;
+    var starBtns = [];
+    for (var si = 1; si <= 5; si++){
+      (function(n){
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = '\u2605'; b.setAttribute('aria-label', ar(n) + ' نجوم');
+        b.addEventListener('click', function(){
+          starsPicked = (starsPicked === n) ? null : n;
+          starBtns.forEach(function(x, i2){ x.classList.toggle('f', i2 < (starsPicked || 0)); });
+        });
+        starBtns.push(b); sp.appendChild(b);
+      })(si);
+    }
+    f4.appendChild(l4); f4.appendChild(sp);
+
+    var addWrap = document.createElement('div'); addWrap.className = 'add';
+    var addB = document.createElement('button'); addB.type = 'button'; addB.className = 'btn'; addB.textContent = 'سجّل الجلسة';
+    addWrap.appendChild(addB);
+    var err3 = document.createElement('div'); err3.className = 'err';
+
+    card.appendChild(f1); card.appendChild(f2); card.appendChild(f3); card.appendChild(f4); card.appendChild(addWrap); card.appendChild(err3);
+    stuEl.appendChild(card);
+
+    // التقرير الشهري: معاينة + تصدير لطالب وشهر محددين بس
+    var rep = document.createElement('div'); rep.className = 'card';
+    var rt2 = document.createElement('h2'); rt2.textContent = 'التقرير الشهري'; rep.appendChild(rt2);
+    var rf = document.createElement('div'); rf.className = 'fld';
+    var rl = document.createElement('label'); rl.textContent = 'الشهر';
+    var rm = document.createElement('input'); rm.type = 'month'; rm.value = nowLocal().slice(0, 7);
+    rf.appendChild(rl); rf.appendChild(rm);
+    var rprev = document.createElement('div'); rprev.className = 'rprev';
+    var rexWrap = document.createElement('div'); rexWrap.className = 'add';
+    var rexB = document.createElement('button'); rexB.type = 'button'; rexB.className = 'btn'; rexB.textContent = 'تصدير التقرير';
+    rexWrap.appendChild(rexB);
+    rep.appendChild(rf); rep.appendChild(rprev); rep.appendChild(rexWrap);
+    stuEl.appendChild(rep);
+
+    function monthRows(){
+      var v = rm.value;
+      var y = parseInt(v.slice(0, 4), 10), mo = parseInt(v.slice(5, 7), 10);
+      if (!y || !mo) return null;
+      var from = new Date(y, mo - 1, 1), to = new Date(y, mo, 1);
+      return { y: y, mo: mo, from: from, to: to, list: sessOf(s.id).filter(function(r){ var d = new Date(r.at); return d >= from && d < to; }) };
+    }
+    function starsAvgOf(list2){
+      var st2 = list2.filter(function(r){ return r.stars >= 1 && r.stars <= 5; });
+      return st2.length ? Math.round(st2.reduce(function(a2, r){ return a2 + r.stars; }, 0) / st2.length * 10) / 10 : null;
+    }
+    function ratingCounts(list2){
+      var rc = { 'ممتاز': 0, 'جيد': 0, 'محتاج مراجعة': 0 };
+      list2.forEach(function(r){ if (rc[r.rating] != null) rc[r.rating]++; });
+      return rc;
+    }
+    function renderReport(){
+      var m = monthRows();
+      rprev.innerHTML = '';
+      if (!m){ rexB.disabled = true; return; }
+      var label;
+      try { label = m.from.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' }); }
+      catch(e){ label = ar(m.mo) + '/' + ar(m.y); }
+      var avg = starsAvgOf(m.list), rc = ratingCounts(m.list);
+      var bits = [label, m.list.length === 0 ? 'مفيش جلسات' : (m.list.length === 1 ? 'جلسة واحدة' : (m.list.length === 2 ? 'جلستان' : ar(m.list.length) + ' جلسات'))];
+      if (avg != null) bits.push('\u2605 ' + ar(avg).replace('.', '\u066b'));
+      var rb = [];
+      if (rc['ممتاز']) rb.push('ممتاز ' + ar(rc['ممتاز']));
+      if (rc['جيد']) rb.push('جيد ' + ar(rc['جيد']));
+      if (rc['محتاج مراجعة']) rb.push('محتاج مراجعة ' + ar(rc['محتاج مراجعة']));
+      if (rb.length) bits.push(rb.join('، '));
+      var sum = document.createElement('div'); sum.className = 'rsum';
+      sum.textContent = bits.join(' · ');
+      rprev.appendChild(sum);
+      m.list.forEach(function(r){
+        var row = document.createElement('div'); row.className = 'ss';
+        var body = document.createElement('div'); body.className = 'sbody';
+        var w2 = document.createElement('div'); w2.className = 'swhat'; w2.textContent = r.what;
+        var me = document.createElement('div'); me.className = 'smeta';
+        me.textContent = fmtAt(r.at);
+        var tg = document.createElement('span'); tg.className = 'tag ' + tagClass(r.rating); tg.textContent = r.rating;
+        me.appendChild(tg);
+        if (r.stars >= 1 && r.stars <= 5){
+          var st3 = document.createElement('span'); st3.className = 'stars';
+          for (var k2 = 1; k2 <= 5; k2++){ var z2 = document.createElement('span'); z2.textContent = '\u2605'; if (k2 <= r.stars) z2.className = 'f'; st3.appendChild(z2); }
+          me.appendChild(st3);
+        }
+        body.appendChild(w2); body.appendChild(me);
+        row.appendChild(body);
+        rprev.appendChild(row);
+      });
+      rexB.disabled = !m.list.length;
+    }
+    rm.addEventListener('input', renderReport);
+    rexB.addEventListener('click', function(){
+      var m = monthRows();
+      if (!m || !m.list.length) return;
+      var payload = {
+        app: 'ahl-alquran', kind: 'monthly-report', version: 1, exportedAt: new Date().toISOString(),
+        student: { id: s.id, name: s.name, age: s.age },
+        period: { month: rm.value, from: m.from.toISOString(), to: m.to.toISOString() },
+        summary: { sessions: m.list.length, withStars: m.list.filter(function(r){ return r.stars >= 1 && r.stars <= 5; }).length, starsAvg: starsAvgOf(m.list), ratings: ratingCounts(m.list) },
+        sessions: m.list.map(function(r){ return { id: r.id, at: r.at, what: r.what, rating: r.rating, stars: (r.stars >= 1 && r.stars <= 5) ? r.stars : null }; })
+      };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'taqrir-' + norm(s.name).replace(/\s+/g, '-') + '-' + rm.value + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      showToast('اتصدّر التقرير');
+    });
+    renderReport();
+
+    function sync(){ addB.disabled = !(norm(i2.value).length > 0 && picked && i1.value); }
+    i2.addEventListener('input', function(){ err3.textContent = ''; sync(); });
+    i1.addEventListener('input', sync);
+    addB.addEventListener('click', function(){
+      var what = norm(i2.value);
+      if (!what){ err3.textContent = 'اكتب اللي اتسمّع.'; i2.focus(); return; }
+      if (!picked){ err3.textContent = 'اختار التقييم.'; return; }
+      var at = new Date(i1.value);
+      if (!i1.value || isNaN(at.getTime())){ err3.textContent = 'التاريخ مش مفهوم.'; return; }
+      sessions[s.id] = sessions[s.id] || [];
+      sessions[s.id].push({ id: newId(), at: at.toISOString(), what: what, rating: picked, stars: starsPicked });
+      if (!saveSessions()){ err3.textContent = 'المتصفح رافض يخزّن الجلسة.'; sessions[s.id].pop(); return; }
+      renderStudent();
+      showToast('اتسجلت الجلسة');
+      window.scrollTo(0, 0);
+    });
+    sync();
+
+    var lh = document.createElement('div'); lh.className = 'list-hd';
+    var lh2 = document.createElement('h2'); lh2.textContent = 'الجلسات';
+    var chip2 = document.createElement('div'); chip2.className = 'chip'; chip2.textContent = ar(rows.length);
+    lh.appendChild(lh2); lh.appendChild(chip2);
+    stuEl.appendChild(lh);
+
+    if (!rows.length){
+      var emp = document.createElement('div'); emp.className = 'empty';
+      emp.innerHTML = '<b>مفيش جلسات مسجلة</b>سجّل أول جلسة من الفورم فوق: التاريخ، اللي اتسمّع، والتقييم.';
+      stuEl.appendChild(emp);
+      return;
+    }
+
+    rows.forEach(function(rec){
+      var row = document.createElement('div'); row.className = 'ss';
+      var body = document.createElement('div'); body.className = 'sbody';
+      var what = document.createElement('div'); what.className = 'swhat'; what.textContent = rec.what;
+      var meta = document.createElement('div'); meta.className = 'smeta';
+      meta.textContent = fmtAt(rec.at);
+      var tag = document.createElement('span'); tag.className = 'tag ' + tagClass(rec.rating); tag.textContent = rec.rating;
+      meta.appendChild(tag);
+      if (rec.stars >= 1 && rec.stars <= 5){
+        var st = document.createElement('span'); st.className = 'stars';
+        for (var k = 1; k <= 5; k++){
+          var z = document.createElement('span'); z.textContent = '\u2605'; if (k <= rec.stars) z.className = 'f'; st.appendChild(z);
+        }
+        meta.appendChild(st);
+      }
+      body.appendChild(what); body.appendChild(meta);
+      var del2 = document.createElement('button'); del2.type = 'button'; del2.className = 'del2';
+      del2.setAttribute('aria-label', 'حذف الجلسة'); del2.textContent = '\u2715';
+      del2.addEventListener('click', function(){
+        var arr = sessions[s.id] || [];
+        var at2 = -1;
+        for (var i = 0; i < arr.length; i++){ if (arr[i].id === rec.id){ at2 = i; break; } }
+        if (at2 < 0) return;
+        var removed = arr.splice(at2, 1)[0];
+        saveSessions(); renderStudent();
+        showToast('اتحذفت الجلسة', function(){
+          (sessions[s.id] = sessions[s.id] || []).splice(at2, 0, removed);
+          saveSessions(); renderStudent();
+        }, 6000);
+      });
+      row.appendChild(body); row.appendChild(del2);
+      stuEl.appendChild(row);
+    });
+  }
+
+  refreshInputs();
+  render();
+  (function(){
+    var q = new URLSearchParams(location.search).get('student');
+    if (!q) return;
+    var s2 = students.filter(function(x){ return x.id === q; })[0];
+    if (s2) openStudent(s2);
+  })();
+})();
+</script>
+</body>
+</html>

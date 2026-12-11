@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>التسميع — نسخة المعلم</title>
+<meta name="theme-color" content="#faf6ee">
+<style>
+@font-face{font-family:"Plex Arabic";src:url(./fonts/plex-arabic-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Arabic";src:url(./fonts/plex-arabic-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Amiri Quran";src:url(./fonts/amiri-quran.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--bg:#faf6ee;--bg-soft:#fffdf8;--ink:#26251f;--ink-soft:#7c725f;--line:#e7dfcc;--gold:#8a6d2f;--gold-soft:#f6ecd6;--accent:#1f4a3c;--accent-soft:#e6efe9;--red:#8f3a2f}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Plex Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;font-size:15px;padding-bottom:96px}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 20px}
+.hd{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.hd .back{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold);text-decoration:none;font-size:17px;line-height:1}
+.hd h1{margin:0;font-size:19px;font-weight:600}
+.hd small{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:3px;font-weight:400}
+.card{background:var(--bg-soft);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin:0 0 14px}
+.card h2{margin:0 0 10px;font-size:13px;color:var(--ink-soft);font-weight:600}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 6px;font-family:inherit;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#f3eddf;border-color:var(--accent)}
+select,input{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 12px;font-family:inherit;font-size:15px;color:var(--ink);-webkit-appearance:none;appearance:none}
+.row{display:flex;gap:8px;margin-top:10px}
+.btn{border:0;background:var(--accent);color:#f3eddf;border-radius:12px;padding:11px 16px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;flex:1}
+.btn[disabled]{opacity:.45}
+.mini{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:13px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.ay{display:flex;gap:9px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.ay:last-child{border-bottom:0}
+.ay .n{flex:none;min-width:26px;height:26px;border-radius:50%;background:var(--gold-soft);color:var(--gold);font-size:12px;display:grid;place-items:center;margin-top:5px}
+.ay .t{flex:1;font-family:"Amiri Quran",serif;font-size:20px;line-height:2}
+.ay.err{background:#fdf3ef}
+.ay.err .n{background:#f7ece9;color:var(--red)}
+.types{display:flex;gap:6px;margin:8px 0 12px;padding:9px;border:1px dashed #d9cdb2;border-radius:12px;background:#fffdf6}
+.types button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 4px;font-family:inherit;font-size:12.5px;cursor:pointer}
+.types button.t1{color:var(--red);border-color:#e6cfc6}
+.types button.t2{color:var(--gold);border-color:#e3d3ae}
+.types button.t3{color:var(--accent);border-color:#cfe0d6}
+.mk{display:flex;align-items:center;gap:8px;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:0 0 8px;font-size:13.5px}
+.mk .b{flex:1}
+.mk .x{border:0;background:none;color:#b3a68c;font-size:15px;cursor:pointer;padding:2px 4px}
+.empty{border:1.5px dashed #d9cdb2;border-radius:16px;padding:20px 16px;text-align:center;color:var(--ink-soft);font-size:13px;line-height:1.7}
+.empty b{display:block;color:var(--ink);font-size:14px;margin-bottom:3px;font-weight:600}
+.rect{position:fixed;inset-inline:14px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:612px;margin:0 auto;background:#26251f;color:#f6efe0;border-radius:14px;padding:11px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);transform:translateY(120%);transition:transform .2s;pointer-events:none;overflow:hidden;z-index:6}
+.rect.on{transform:none}
+.rect .rt{font-size:13.5px;display:flex;align-items:center;gap:8px}
+.rect .rt b{font-weight:600}
+.rect .bar{height:3px;border-radius:2px;background:#e8cf95;margin-top:9px;width:100%;transform-origin:right;transition:transform 6s linear}
+.rect.on .bar{transform:scaleX(0)}
+.stu{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.stu:last-child{border-bottom:0}
+.stu .av{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600}
+.savebar{position:fixed;inset-inline:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.savebar .in{max-width:640px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.savebar .cnt{font-size:12px;color:var(--ink-soft);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <a class="back" href="./teacher.html" aria-label="رجوع">←</a>
+    <div><h1>التسميع</h1><small id="sub">نسخة المعلم</small></div>
+  </div>
+
+  <div id="pick" class="card" hidden>
+    <h2>اختار الطالب</h2>
+    <div id="pickList"></div>
+  </div>
+
+  <div id="main" hidden>
+    <div class="card">
+      <h2>نوع الجلسة</h2>
+      <div class="seg" id="modeSeg">
+        <button type="button" data-m="حفظ" class="on">حفظ</button>
+        <button type="button" data-m="مراجعة">مراجعة</button>
+      </div>
+      <div class="row">
+        <select id="surah"></select>
+      </div>
+      <div class="row"><button class="btn" id="openBtn" type="button">افتح السورة</button></div>
+    </div>
+
+    <div class="card" id="ayatCard" hidden>
+      <h2 id="ayatHd">الآيات</h2>
+      <div id="ayat"></div>
+    </div>
+
+    <div class="card" id="marksCard" hidden>
+      <h2>الأخطاء المسجلة</h2>
+      <div id="marks"></div>
+    </div>
+  </div>
+</div>
+
+<div class="rect" id="rect"><div class="rt" id="rectTxt"></div><div class="bar"></div></div>
+
+<div class="savebar" id="savebar" hidden>
+  <div class="in">
+    <div class="cnt" id="cnt">مفيش أخطاء</div>
+    <button class="btn" id="saveBtn" type="button">خلّص الجلسة</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY='ahl.teacher.students.v1', SKEY='ahl.teacher.sessions.v1';
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return AR[+d]; }); }
+  function load(k,dflt){ try{ var v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?dflt:v; }catch(e){ return dflt; } }
+  function saveSessions(s){ try{ localStorage.setItem(SKEY,JSON.stringify(s)); return true }catch(e){ return false } }
+  function newId(){ return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+  var students = (load(KEY,[])||[]).filter(function(s){ return s && s.name; });
+  var sessions = load(SKEY,{}) || {};
+  var qs = new URLSearchParams(location.search);
+  var sid = qs.get('student');
+  var cur = students.filter(function(s){ return s.id===sid; })[0] || null;
+
+  var mode='حفظ', surah=null, ayats=[], marks=[];
+
+  var $=function(id){ return document.getElementById(id); };
+  var sub=$('sub'), pick=$('pick'), pickList=$('pickList'), main=$('main');
+  var surahSel=$('surah'), ayatCard=$('ayatCard'), ayatEl=$('ayat'), ayatHd=$('ayatHd');
+  var marksCard=$('marksCard'), marksEl=$('marks'), savebar=$('savebar'), cnt=$('cnt'), saveBtn=$('saveBtn');
+  var rect=$('rect'), rectTxt=$('rectTxt');
+
+  function showRect(text){
+    rectTxt.innerHTML = text;
+    rect.classList.remove('on');
+    void rect.offsetWidth;
+    rect.classList.add('on');
+    clearTimeout(showRect.t);
+    showRect.t = setTimeout(function(){ rect.classList.remove('on'); }, 6000);
+  }
+
+  if (!cur){
+    pick.hidden = false;
+    if (!students.length){
+      pickList.innerHTML = '<div class="empty"><b>مفيش طلاب</b>ضيف طالب من شاشة «طلابي» الأول.</div>';
+    } else {
+      students.forEach(function(s){
+        var d=document.createElement('div'); d.className='stu';
+        var av=document.createElement('div'); av.className='av'; av.textContent=s.name.trim().charAt(0);
+        var t=document.createElement('div'); t.style.flex='1';
+        t.textContent=s.name;
+        d.appendChild(av); d.appendChild(t);
+        d.addEventListener('click', function(){ location.search='?student='+encodeURIComponent(s.id); });
+        pickList.appendChild(d);
+      });
+    }
+  } else {
+    main.hidden = false; savebar.hidden = false;
+    sub.textContent = cur.name + (cur.age ? ' · السن ' + ar(cur.age) : '');
+  }
+
+  fetch('./data/meta.json').then(function(r){ return r.json(); }).then(function(m){
+    var opts = (m.chapters||[]).map(function(c){ return '<option value="'+c.id+'">'+c.id+' · '+c.name_arabic+' ('+c.verses_count+' آية)</option>'; });
+    surahSel.innerHTML = opts.join('');
+    if (surah) surahSel.value = String(surah);
+  }).catch(function(){});
+
+  $('modeSeg').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    mode = b.getAttribute('data-m');
+    [].forEach.call(this.children, function(x){ x.classList.toggle('on', x===b); });
+  });
+
+  $('openBtn').addEventListener('click', function(){
+    var n = parseInt(surahSel.value,10);
+    if (!n) return;
+    surah = n;
+    ayatEl.innerHTML = '<div class="empty">بنحمّل السورة…</div>';
+    ayatCard.hidden = false;
+    fetch('./data/quran/' + ('00'+n).slice(-3) + '.json').then(function(r){ return r.json(); }).then(function(d){
+      ayats = d.verses || [];
+      ayatHd.textContent = 'الآيات · ' + (document.querySelector('#surah option:checked')||{}).textContent;
+      renderAyat();
+      ayatCard.scrollIntoView({ block:'start' });
+    }).catch(function(){
+      ayatEl.innerHTML = '<div class="empty"><b>مش قادر أفتح السورة</b>اتأكد إنك فاتح التطبيق مرة وأنت متصل عشان البيانات تتحمل.</div>';
+    });
+  });
+
+  function markOf(n){ return marks.filter(function(m){ return m.n===n; })[0] || null; }
+
+  function renderAyat(){
+    ayatEl.innerHTML='';
+    if (!ayats.length) return;
+    ayats.forEach(function(v){
+      var row=document.createElement('div');
+      row.className='ay' + (markOf(v.n)?' err':'');
+      var nn=document.createElement('div'); nn.className='n'; nn.textContent=ar(v.n);
+      var tt=document.createElement('div'); tt.className='t'; tt.textContent=v.t;
+      row.appendChild(nn); row.appendChild(tt);
+      row.addEventListener('click', function(){ openTypes(row, v); });
+      ayatEl.appendChild(row);
+    });
+  }
+
+  function openTypes(row, v){
+    var old=document.querySelector('.types'); if(old) old.remove();
+    var box=document.createElement('div'); box.className='types';
+    [['نسيان','t1'],['غلط','t2'],['تردد','t3']].forEach(function(pair){
+      var b=document.createElement('button');
+      b.type='button'; b.className=pair[1]; b.textContent=pair[0];
+      b.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        marks = marks.filter(function(m){ return m.n!==v.n; });
+        marks.push({ n:v.n, type:pair[0] });
+        box.remove();
+        renderAyat(); renderMarks();
+        showRect('آية <b>'+ar(v.n)+'</b> · <b>'+pair[0]+'</b>');
+      });
+      box.appendChild(b);
+    });
+    row.parentNode.insertBefore(box, row.nextSibling);
+  }
+
+  function renderMarks(){
+    marksCard.hidden = !marks.length;
+    marks.sort(function(a,b){ return a.n-b.n; });
+    marksEl.innerHTML='';
+    marks.forEach(function(m){
+      var d=document.createElement('div'); d.className='mk';
+      var b=document.createElement('div'); b.className='b';
+      b.textContent = 'آية ' + ar(m.n) + ' · ' + m.type;
+      var x=document.createElement('button'); x.type='button'; x.className='x'; x.textContent='✕';
+      x.addEventListener('click', function(){
+        marks = marks.filter(function(y){ return y.n!==m.n; });
+        renderAyat(); renderMarks();
+      });
+      d.appendChild(b); d.appendChild(x);
+      marksEl.appendChild(d);
+    });
+    cnt.textContent = marks.length ? (marks.length===1?'خطأ واحد':(marks.length===2?'خطأين':ar(marks.length)+' أخطاء')) : 'مفيش أخطاء';
+  }
+
+  saveBtn.addEventListener('click', function(){
+    if (!cur) return;
+    var rating = marks.length===0 ? 'ممتاز' : (marks.length<=2 ? 'جيد' : 'محتاج مراجعة');
+    var sname = (document.querySelector('#surah option:checked')||{}).textContent || '';
+    var parts = sname.split('(')[0].trim();
+    var what = mode + ' · ' + parts + (marks.length ? ' · أخطاء: ' + marks.map(function(m){ return 'آية ' + ar(m.n) + ' ' + m.type; }).join('، ') : ' · من غير أخطاء');
+    sessions[cur.id] = sessions[cur.id] || [];
+    sessions[cur.id].push({ id:newId(), at:new Date().toISOString(), what: what, rating: rating });
+    if (!saveSessions(sessions)){ showRect('المتصفح رافض يخزّن الجلسة'); return; }
+    location.href = './teacher.html?student=' + encodeURIComponent(cur.id);
+  });
+})();
+</script>
+</body>
+</html>
