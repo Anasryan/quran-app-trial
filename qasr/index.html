@@ -24,10 +24,11 @@
 <body>
 <h1>اختبار تشغيل موديل التسميع على onnxruntime-web</h1>
 <div class="sub">صفحة تجربة فقط. مش جزء من التطبيق ومش متوصّلة بيه.</div>
+<div class="note" style="background:#f2f7f4;border-color:#cfe3d8">الفحص الآلي ممكن يغلط، ومش حكم شرعي على التلاوة، ومش بديل عن معلم مؤهل.</div>
 
 <div class="note">
 الموديل <code>zipformer_p_arabic_v3.1.int8.onnx</code> (٧٢٫٧ ميجا) بيتحمّل من Hugging Face مباشرة، مش متخزّن في المستودع.
-الرخصة: Quran-Lab No-Profit 1.2 — استخدام مجاني، ممنوع البيع أو الإعلانات على الميزة، والتعديلات بنفس الرخصة.
+الرخصة: Quran-Lab No-Profit (النسخة المنسوخة ١٫٢ والأصلية ١٫٣ — التفاصيل في docs/asr-model-licence.md) — استخدام مجاني، ممنوع البيع أو الإعلانات على الميزة، والتعديلات بنفس الرخصة.
 </div>
 
 <div class="big">١. المتصفح بتاعك</div>
@@ -49,7 +50,9 @@
 <script>
 /* ---------- أدوات ---------- */
 const HF = 'https://huggingface.co/Ahmedhodzic/zipformer_p-arabic-v3-web/resolve/main/';
-const MODEL = HF + 'zipformer_p_arabic_v3.1.int8.onnx';
+/* مثبّت على مراجعة محددة، مش main: d6e97b94… — البصمة والتفاصيل في docs/asr-model-licence.md */
+const REV = 'd6e97b94fa902d930a46aa4008a46e9a1176b9ad';
+const MODEL = 'https://huggingface.co/Ahmedhodzic/zipformer_p-arabic-v3-web/resolve/' + REV + '/zipformer_p_arabic_v3.1.int8.onnx';
 const $ = (id) => document.getElementById(id);
 let lines = [];
 const log = (m) => { lines.push(m); $('log').textContent = lines.join('\n'); };
