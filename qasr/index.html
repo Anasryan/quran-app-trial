@@ -158,7 +158,9 @@ function loadEngine() {
 let modelBuf = null;
 $('bdl').onclick = async () => {
   $('bdl').disabled = true;
-  if (!/[?&]local=1/.test(location.search)) { log('التحميل متوقف على الصفحة العامة لحد ما قرار الرخصة يتاخد.'); return; }
+  /* النسخة المنشورة ما بتنزّلش الموديل خالص — مفيش أي بارامتر في العنوان يفتحها. */
+  log('التحميل متوقف على الصفحة المنشورة. الاختبار بيتعمل على نسخة محلية غير منشورة.');
+  return;
   try {
     await loadEngine();
     log('بنزّل الموديل…');
