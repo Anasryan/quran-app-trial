@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>اختبار موديل التسميع — onnxruntime-web</title>
+<style>
+  :root{--bg:#fbf6ea;--ink:#241f17;--muted:#7a7266;--gold:#8a6d1f;--ok:#1f6f54;--bad:#a5342f;--card:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px 14px 40px}
+  h1{font-size:19px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+  .note{background:#fff3d6;border:1px solid #e8d9a8;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:14px}
+  button{display:block;width:100%;padding:14px;margin:8px 0;border:0;border-radius:12px;background:var(--ok);color:#fff;font:600 15px system-ui;cursor:pointer}
+  button[disabled]{opacity:.5}
+  button.gh{background:transparent;color:var(--ink);border:1px solid #d9d2c0}
+  pre{background:#111;color:#eee;border-radius:10px;padding:12px;font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;margin:10px 0;min-height:60px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;background:var(--card);border:1px solid #e7dfcd;border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0}
+  .kv b{color:var(--muted);font-weight:600}
+  .ok{color:var(--ok)}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<h1>اختبار تشغيل موديل التسميع على onnxruntime-web</h1>
+<div class="sub">صفحة تجربة فقط. مش جزء من التطبيق ومش متوصّلة بيه.</div>
+
+<div class="note">
+الموديل <code>zipformer_p_arabic_v3.1.int8.onnx</code> (٧٢٫٧ ميجا) بيتحمّل من Hugging Face مباشرة، مش متخزّن في المستودع.
+الرخصة: Quran-Lab No-Profit 1.2 — استخدام مجاني، ممنوع البيع أو الإعلانات على الميزة، والتعديلات بنفس الرخصة.
+</div>
+
+<div class="kv" id="env"><b>البيئة</b><span id="envv">…</span></div>
+
+<button id="b1">١. نزّل الموديل وافتح الجلسة</button>
+<button id="b2" disabled>٢. جرّب تشغيل دفعة واحدة</button>
+<button class="gh" id="bcopy">انسخ النتيجة</button>
+
+<pre id="log">جاهز.</pre>
+<div class="kv" id="out" style="display:none"></div>
+
+<script src="./ort.min.js"></script>
+<script>
+const HF = 'https://huggingface.co/Ahmedhodzic/zipformer_p-arabic-v3-web/resolve/main/';
+const MODEL = HF + 'zipformer_p_arabic_v3.1.int8.onnx';
+const $ = (id) => document.getElementById(id);
+const logEl = $('log');
+let lines = [];
+const log = (m) => { lines.push(m); logEl.textContent = lines.join('\n'); };
+const R = {};
+
+/* هل المحرك ده بيدعم SIMD؟ وحدة صغيرة فيها تعليمة SIMD، لو اتفحصت يبقى مدعوم. */
+function simdSupported() {
+  try {
+    return WebAssembly.validate(new Uint8Array([
+      0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11
+    ]));
+  } catch (e) { return false; }
+}
+
+(function env() {
+  const ua = navigator.userAgent;
+  const simd = simdSupported();
+  R.simd = simd;
+  R.ua = ua;
+  $('envv').textContent =
+    'SIMD: ' + (simd ? 'مدعوم' : 'غير مدعوم') + ' · ' +
+    'أنوية: ' + (navigator.hardwareConcurrency || '؟') + ' · ' +
+    'ذاكرة: ' + ((navigator.deviceMemory || '؟')) + ' جيجا · ' +
+    'onnxruntime-web: ' + (window.ort ? ort.env.versions.common : '؟');
+  log('SIMD في المتصفح ده: ' + (simd ? 'مدعوم' : 'غير مدعوم'));
+})();
+
+let sess = null, feeds = null, modelBytes = 0;
+
+$('b1').onclick = async () => {
+  $('b1').disabled = true;
+  try {
+    ort.env.wasm.numThreads = 1;
+    ort.env.wasm.wasmPaths = './';
+    if (!R.simd) ort.env.wasm.simd = false;
+    log('بنجيب الموديل…');
+    const t0 = performance.now();
+    const res = await fetch(MODEL);
+    if (!res.ok) throw new Error('تحميل الموديل رجع ' + res.status);
+    const total = Number(res.headers.get('content-length') || 0);
+    const reader = res.body.getReader();
+    const parts = [];
+    let got = 0, last = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value); got += value.length;
+      if (performance.now() - last > 500) {
+        last = performance.now();
+        log('… ' + (got / 1048576).toFixed(1) + ' من ' + (total ? (total / 1048576).toFixed(1) : '؟') + ' ميجا');
+      }
+    }
+    const buf = new Uint8Array(got);
+    let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+    const t1 = performance.now();
+    modelBytes = got;
+    R.downloadMs = Math.round(t1 - t0);
+    R.modelMB = +(got / 1048576).toFixed(1);
+    log('خلص التحميل: ' + R.modelMB + ' ميجا في ' + (R.downloadMs / 1000).toFixed(1) + ' ثانية');
+    log('بنفتح الجلسة…');
+    sess = await ort.InferenceSession.create(buf, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+    R.sessionMs = Math.round(performance.now() - t1);
+    R.inputs = sess.inputNames.length;
+    log('الجلسة اشتغلت في ' + (R.sessionMs / 1000).toFixed(1) + ' ثانية · مدخلات ' + R.inputs);
+    const SH = await (await fetch('./shapes.json')).json();
+    feeds = {};
+    for (const n of sess.inputNames) {
+      const meta = SH[n] || { shape: [1], type: 'float32' };
+      const size = meta.shape.reduce((a, b) => a * b, 1);
+      const data = meta.type === 'int64' ? new BigInt64Array(size)
+        : meta.type === 'int32' ? new Int32Array(size) : new Float32Array(size);
+      feeds[n] = new ort.Tensor(meta.type, data, meta.shape);
+    }
+    $('b2').disabled = false;
+    $('b1').textContent = '١. الموديل اتفتح ✔';
+    log('تمام. اضغط ٢ عشان تشغّل دفعة واحدة.');
+  } catch (e) {
+    R.error1 = String((e && e.message) || e);
+    log('فشل: ' + R.error1);
+    $('b1').disabled = false;
+  }
+  paint();
+};
+
+$('b2').onclick = async () => {
+  $('b2').disabled = true;
+  try {
+    log('بنشغّل…');
+    const t0 = performance.now();
+    const out = await sess.run(feeds);
+    R.runMs = Math.round(performance.now() - t0);
+    const k = Object.keys(out)[0];
+    R.outDims = out[k].dims;
+    log('الدفعة خلصت في ' + R.runMs + ' مللي · الخرج ' + JSON.stringify(R.outDims));
+    log('ده تشغيل على أصفار، معناه إن الرسمة بتشتغل. الدقة محتاجة تسجيل حقيقي واستخراج خصائص.');
+  } catch (e) {
+    R.error2 = String((e && e.message) || e);
+    log('فشل التشغيل: ' + R.error2);
+  }
+  $('b2').disabled = false;
+  paint();
+};
+
+function paint() {
+  const box = $('out');
+  box.style.display = 'grid';
+  box.innerHTML = Object.entries(R).filter(([k]) => k !== 'ua').map(([k, v]) =>
+    '<b>' + k + '</b><span>' + String(v) + '</span>').join('');
+}
+
+$('bcopy').onclick = async () => {
+  const txt = 'SIMD=' + R.simd + ' | modelMB=' + R.modelMB + ' | downloadMs=' + R.downloadMs +
+    ' | sessionMs=' + R.sessionMs + ' | runMs=' + R.runMs + ' | out=' + JSON.stringify(R.outDims || null) +
+    ' | err1=' + (R.error1 || '-') + ' | err2=' + (R.error2 || '-') +
+    '\nUA: ' + R.ua;
+  try { await navigator.clipboard.writeText(txt); log('اتنسخت النتيجة.'); }
+  catch (e) { log('النسخ مش متاح، النتيجة:\n' + txt); }
+};
+</script>
+</body>
+</html>
