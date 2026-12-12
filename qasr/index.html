@@ -5,19 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>اختبار موديل التسميع — onnxruntime-web</title>
 <style>
-  :root{--bg:#fbf6ea;--ink:#241f17;--muted:#7a7266;--gold:#8a6d1f;--ok:#1f6f54;--bad:#a5342f;--card:#fff}
+  :root{--bg:#fbf6ea;--ink:#241f17;--muted:#7a7266;--ok:#1f6f54;--bad:#a5342f;--warn:#8a6d1f;--card:#fff}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px 14px 40px}
-  h1{font-size:19px;margin:0 0 4px}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
-  .note{background:#fff3d6;border:1px solid #e8d9a8;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:14px}
+  h1{font-size:18px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+  .note{background:#fff3d6;border:1px solid #e8d9a8;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
   button{display:block;width:100%;padding:14px;margin:8px 0;border:0;border-radius:12px;background:var(--ok);color:#fff;font:600 15px system-ui;cursor:pointer}
-  button[disabled]{opacity:.5}
+  button[disabled]{opacity:.45}
   button.gh{background:transparent;color:var(--ink);border:1px solid #d9d2c0}
   pre{background:#111;color:#eee;border-radius:10px;padding:12px;font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;margin:10px 0;min-height:60px}
-  .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;background:var(--card);border:1px solid #e7dfcd;border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;background:var(--card);border:1px solid #e7dfcd;border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0}
   .kv b{color:var(--muted);font-weight:600}
-  .ok{color:var(--ok)}.bad{color:var(--bad)}
+  .ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+  .big{font-size:15px;font-weight:700;margin:10px 0 2px}
 </style>
 </head>
 <body>
@@ -29,26 +30,33 @@
 الرخصة: Quran-Lab No-Profit 1.2 — استخدام مجاني، ممنوع البيع أو الإعلانات على الميزة، والتعديلات بنفس الرخصة.
 </div>
 
-<div class="kv" id="env"><b>البيئة</b><span id="envv">…</span></div>
+<div class="big">١. المتصفح بتاعك</div>
+<div class="kv" id="cap"></div>
+<div id="verdict" class="note" style="display:none"></div>
 
-<button id="b1">١. نزّل الموديل وافتح الجلسة</button>
-<button id="b2" disabled>٢. جرّب تشغيل دفعة واحدة</button>
+<div class="big">٢. المحرك</div>
+<div class="kv" id="eng"><b>المحرك</b><span id="engv">لسه</span></div>
+
+<div class="big">٣. الموديل</div>
+<button id="bdl">نزّل الموديل (٦٩ ميجا)</button>
+<button id="b1" disabled>افتح الجلسة</button>
+<button id="b2" disabled>جرّب تشغيل دفعة واحدة</button>
 <button class="gh" id="bcopy">انسخ النتيجة</button>
 
 <pre id="log">جاهز.</pre>
 <div class="kv" id="out" style="display:none"></div>
 
-<script src="./ort.min.js"></script>
 <script>
+/* ---------- أدوات ---------- */
 const HF = 'https://huggingface.co/Ahmedhodzic/zipformer_p-arabic-v3-web/resolve/main/';
 const MODEL = HF + 'zipformer_p_arabic_v3.1.int8.onnx';
 const $ = (id) => document.getElementById(id);
-const logEl = $('log');
 let lines = [];
-const log = (m) => { lines.push(m); logEl.textContent = lines.join('\n'); };
+const log = (m) => { lines.push(m); $('log').textContent = lines.join('\n'); };
 const R = {};
+window.R = R; // عشان أي أداة تانية تقدر تقرا النتيجة
 
-/* هل المحرك ده بيدعم SIMD؟ وحدة صغيرة فيها تعليمة SIMD، لو اتفحصت يبقى مدعوم. */
+/* ---------- ١. فحص المتصفح قبل أي تحميل ---------- */
 function simdSupported() {
   try {
     return WebAssembly.validate(new Uint8Array([
@@ -56,55 +64,153 @@ function simdSupported() {
     ]));
   } catch (e) { return false; }
 }
+const CAP = {
+  wasm: typeof WebAssembly === 'object' && typeof WebAssembly.instantiate === 'function',
+  simd: false,
+  bigint: typeof BigInt64Array === 'function',
+  streams: typeof ReadableStream === 'function',
+  fetch: typeof fetch === 'function',
+  mem: navigator.deviceMemory || 0,
+  cores: navigator.hardwareConcurrency || 0,
+  ff: /Firefox\/(\d+)/.test(navigator.userAgent) ? +RegExp.$1 : 0
+};
+CAP.simd = CAP.wasm ? simdSupported() : false;
+if (/[?&]nosimd=1/.test(location.search)) CAP.simd = false; // للتجربة: نجبر مسار غير SIMD
+R.simd = CAP.simd; R.ua = navigator.userAgent;
 
-(function env() {
-  const ua = navigator.userAgent;
-  const simd = simdSupported();
-  R.simd = simd;
-  R.ua = ua;
-  $('envv').textContent =
-    'SIMD: ' + (simd ? 'مدعوم' : 'غير مدعوم') + ' · ' +
-    'أنوية: ' + (navigator.hardwareConcurrency || '؟') + ' · ' +
-    'ذاكرة: ' + ((navigator.deviceMemory || '؟')) + ' جيجا · ' +
-    'onnxruntime-web: ' + (window.ort ? ort.env.versions.common : '؟');
-  log('SIMD في المتصفح ده: ' + (simd ? 'مدعوم' : 'غير مدعوم'));
-})();
+function paintCap() {
+  const row = (k, v, cls) => '<b>' + k + '</b><span class="' + (cls || '') + '">' + v + '</span>';
+  $('cap').innerHTML =
+    row('WebAssembly', CAP.wasm ? 'مدعوم' : 'مش مدعوم', CAP.wasm ? 'ok' : 'bad') +
+    row('SIMD', CAP.simd ? 'مدعوم' : 'مش مدعوم', CAP.simd ? 'ok' : 'warn') +
+    row('BigInt64Array', CAP.bigint ? 'موجود' : 'ناقص', CAP.bigint ? 'ok' : 'bad') +
+    row('fetch / streams', (CAP.fetch ? 'fetch' : 'لا') + ' / ' + (CAP.streams ? 'streams' : 'لا'),
+        (CAP.fetch && CAP.streams) ? 'ok' : 'warn') +
+    row('أنوية / ذاكرة', (CAP.cores || '؟') + ' / ' + (CAP.mem ? CAP.mem + ' جيجا' : '؟')) +
+    row('المتصفح', (CAP.ff ? 'Firefox ' + CAP.ff : 'غير فايرفوكس') + ' · ' + navigator.platform);
 
-let sess = null, feeds = null, modelBytes = 0;
+  const v = $('verdict');
+  v.style.display = 'block';
+  if (!CAP.wasm || !CAP.bigint) {
+    v.className = 'note';
+    v.style.background = '#fdecea'; v.style.borderColor = '#f0c4bf';
+    v.innerHTML = '<b>المتصفح ده مش هيقدر يشغّل الموديل.</b> ناقص فيه WebAssembly أو BigInt64Array، ' +
+      'ودول أساسيين للمحرك. جرّب كروم محدّث. (مش هنحمّل ٧٠ ميجا على الفاضي.)';
+    return;
+  }
+  if (CAP.ff && CAP.ff < 120) {
+    v.innerHTML = '<b>فايرفوكس ' + CAP.ff + '.</b> هنجرّب نسخة المحرك اللي من غير SIMD. ' +
+      'لو فشلت، التحديث لأحدث فايرفوكس هو أول حاجة نجربها.';
+  } else if (!CAP.simd) {
+    v.innerHTML = '<b>المتصفح ده مش بيدعم SIMD.</b> هنستخدم نسخة المحرك اللي من غير SIMD.';
+  } else {
+    v.innerHTML = '<b>المتصفح ده بيدعم SIMD.</b> هنستخدم نسخة المحرك السريعة.';
+  }
+}
+paintCap();
 
+/* ---------- ٢. تحميل المحرك حسب الجهاز ---------- */
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => res();
+    s.onerror = () => rej(new Error('الملف ' + src + ' مفتحش'));
+    document.head.appendChild(s);
+  });
+}
+let engineReady = null;
+function loadEngine() {
+  if (engineReady) return engineReady;
+  engineReady = (async () => {
+    const useSimd = CAP.simd;
+    const dir = useSimd ? './' : './ort118/';
+    $('engv').textContent = 'بنحمّل ' + (useSimd ? '1.31.1 (SIMD)' : '1.18.0 (من غير SIMD)') + '…';
+    try {
+      await loadScript(dir + 'ort.min.js');
+    } catch (e) {
+      R.errorEngine = String(e && e.message || e);
+      $('engv').innerHTML = '<span class="bad">المحرك مفتحش: ' + R.errorEngine + '</span>';
+      throw new Error('محرك onnxruntime مشتغلش على المتصفح ده (' + R.errorEngine + ')');
+    }
+    if (!window.ort) {
+      R.errorEngine = 'ort مش موجود بعد التحميل';
+      $('engv').innerHTML = '<span class="bad">المحرك مفتحش</span>';
+      throw new Error('محرك onnxruntime اتحمّل بس مشتغلش على المتصفح ده');
+    }
+    ort.env.wasm.numThreads = 1;
+    ort.env.wasm.wasmPaths = dir;
+    if (!useSimd) ort.env.wasm.simd = false;
+    R.engine = useSimd ? 'ort 1.31.1 SIMD' : 'ort 1.18.0 non-SIMD';
+    R.engineVer = ort.env.versions ? ort.env.versions.common : '؟';
+    $('engv').innerHTML = '<span class="ok">' + R.engine + '</span> · نسخة ' + R.engineVer;
+    log('المحرك جاهز: ' + R.engine);
+    return true;
+  })();
+  return engineReady;
+}
+
+/* ---------- ٣. التنزيل ---------- */
+let modelBuf = null;
+$('bdl').onclick = async () => {
+  $('bdl').disabled = true;
+  try {
+    await loadEngine();
+    log('بنزّل الموديل…');
+    const t0 = performance.now();
+    let res;
+    try {
+      res = await fetch(MODEL);
+    } catch (e) {
+      throw new Error('الشبكة رفضت الطلب: ' + String(e && e.message || e));
+    }
+    if (!res.ok) throw new Error('السيرفر رد ' + res.status + ' ' + res.statusText);
+    const total = Number(res.headers.get('content-length') || 0);
+    let got = 0;
+    if (res.body && res.body.getReader) {
+      const reader = res.body.getReader();
+      const parts = []; let last = 0;
+      for (;;) {
+        const step = await reader.read();
+        if (step.done) break;
+        parts.push(step.value); got += step.value.length;
+        if (performance.now() - last > 700) {
+          last = performance.now();
+          log('… ' + (got / 1048576).toFixed(1) + ' من ' + (total ? (total / 1048576).toFixed(1) : '؟') + ' ميجا');
+        }
+      }
+      modelBuf = new Uint8Array(got);
+      let o = 0; for (const p of parts) { modelBuf.set(p, o); o += p.length; }
+    } else {
+      const ab = await res.arrayBuffer();
+      modelBuf = new Uint8Array(ab); got = ab.byteLength;
+    }
+    R.downloadMs = Math.round(performance.now() - t0);
+    R.modelMB = +(got / 1048576).toFixed(1);
+    log('خلص: ' + R.modelMB + ' ميجا في ' + (R.downloadMs / 1000).toFixed(1) + ' ثانية');
+    $('b1').disabled = false;
+    $('bdl').textContent = 'الموديل اتحمّل ✔';
+  } catch (e) {
+    R.errorDownload = String(e && e.message || e);
+    log('فشل التحميل: ' + R.errorDownload);
+    $('bdl').disabled = false;
+  }
+  paint();
+};
+
+/* ---------- ٤. الجلسة والتشغيل ---------- */
+let sess = null, feeds = null;
 $('b1').onclick = async () => {
   $('b1').disabled = true;
   try {
-    ort.env.wasm.numThreads = 1;
-    ort.env.wasm.wasmPaths = './';
-    if (!R.simd) ort.env.wasm.simd = false;
-    log('بنجيب الموديل…');
+    log('بنفتح الجلسة… (ممكن تاخد ثواني على الموبايل)');
     const t0 = performance.now();
-    const res = await fetch(MODEL);
-    if (!res.ok) throw new Error('تحميل الموديل رجع ' + res.status);
-    const total = Number(res.headers.get('content-length') || 0);
-    const reader = res.body.getReader();
-    const parts = [];
-    let got = 0, last = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      parts.push(value); got += value.length;
-      if (performance.now() - last > 500) {
-        last = performance.now();
-        log('… ' + (got / 1048576).toFixed(1) + ' من ' + (total ? (total / 1048576).toFixed(1) : '؟') + ' ميجا');
-      }
+    try {
+      sess = await ort.InferenceSession.create(modelBuf, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+    } catch (e) {
+      throw new Error('فتح الجلسة فشل: ' + String(e && e.message || e));
     }
-    const buf = new Uint8Array(got);
-    let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
-    const t1 = performance.now();
-    modelBytes = got;
-    R.downloadMs = Math.round(t1 - t0);
-    R.modelMB = +(got / 1048576).toFixed(1);
-    log('خلص التحميل: ' + R.modelMB + ' ميجا في ' + (R.downloadMs / 1000).toFixed(1) + ' ثانية');
-    log('بنفتح الجلسة…');
-    sess = await ort.InferenceSession.create(buf, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
-    R.sessionMs = Math.round(performance.now() - t1);
+    R.sessionMs = Math.round(performance.now() - t0);
     R.inputs = sess.inputNames.length;
     log('الجلسة اشتغلت في ' + (R.sessionMs / 1000).toFixed(1) + ' ثانية · مدخلات ' + R.inputs);
     const SH = await (await fetch('./shapes.json')).json();
@@ -117,11 +223,10 @@ $('b1').onclick = async () => {
       feeds[n] = new ort.Tensor(meta.type, data, meta.shape);
     }
     $('b2').disabled = false;
-    $('b1').textContent = '١. الموديل اتفتح ✔';
-    log('تمام. اضغط ٢ عشان تشغّل دفعة واحدة.');
+    $('b1').textContent = 'الجلسة اتفتحت ✔';
   } catch (e) {
-    R.error1 = String((e && e.message) || e);
-    log('فشل: ' + R.error1);
+    R.errorSession = String(e && e.message || e);
+    log('فشل: ' + R.errorSession);
     $('b1').disabled = false;
   }
   paint();
@@ -130,17 +235,20 @@ $('b1').onclick = async () => {
 $('b2').onclick = async () => {
   $('b2').disabled = true;
   try {
-    log('بنشغّل…');
     const t0 = performance.now();
-    const out = await sess.run(feeds);
+    let out;
+    try {
+      out = await sess.run(feeds);
+    } catch (e) {
+      throw new Error('التشغيل فشل: ' + String(e && e.message || e));
+    }
     R.runMs = Math.round(performance.now() - t0);
     const k = Object.keys(out)[0];
     R.outDims = out[k].dims;
     log('الدفعة خلصت في ' + R.runMs + ' مللي · الخرج ' + JSON.stringify(R.outDims));
-    log('ده تشغيل على أصفار، معناه إن الرسمة بتشتغل. الدقة محتاجة تسجيل حقيقي واستخراج خصائص.');
   } catch (e) {
-    R.error2 = String((e && e.message) || e);
-    log('فشل التشغيل: ' + R.error2);
+    R.errorRun = String(e && e.message || e);
+    log('فشل: ' + R.errorRun);
   }
   $('b2').disabled = false;
   paint();
@@ -149,15 +257,16 @@ $('b2').onclick = async () => {
 function paint() {
   const box = $('out');
   box.style.display = 'grid';
-  box.innerHTML = Object.entries(R).filter(([k]) => k !== 'ua').map(([k, v]) =>
-    '<b>' + k + '</b><span>' + String(v) + '</span>').join('');
+  const keys = ['engine', 'engineVer', 'simd', 'modelMB', 'downloadMs', 'sessionMs', 'runMs', 'outDims',
+    'errorEngine', 'errorDownload', 'errorSession', 'errorRun'];
+  box.innerHTML = keys.filter((k) => R[k] !== undefined && R[k] !== null && R[k] !== '')
+    .map((k) => '<b>' + k + '</b><span class="' + (/^error/.test(k) ? 'bad' : '') + '">' + String(R[k]) + '</span>')
+    .join('');
 }
 
 $('bcopy').onclick = async () => {
-  const txt = 'SIMD=' + R.simd + ' | modelMB=' + R.modelMB + ' | downloadMs=' + R.downloadMs +
-    ' | sessionMs=' + R.sessionMs + ' | runMs=' + R.runMs + ' | out=' + JSON.stringify(R.outDims || null) +
-    ' | err1=' + (R.error1 || '-') + ' | err2=' + (R.error2 || '-') +
-    '\nUA: ' + R.ua;
+  const txt = Object.keys(R).filter((k) => k !== 'ua')
+    .map((k) => k + '=' + R[k]).join(' | ') + '\nUA: ' + R.ua;
   try { await navigator.clipboard.writeText(txt); log('اتنسخت النتيجة.'); }
   catch (e) { log('النسخ مش متاح، النتيجة:\n' + txt); }
 };
