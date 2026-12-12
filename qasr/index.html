@@ -39,7 +39,8 @@
 <div class="kv" id="eng"><b>المحرك</b><span id="engv">لسه</span></div>
 
 <div class="big">٣. الموديل</div>
-<button id="bdl">نزّل الموديل (٦٩ ميجا)</button>
+<div class="note" style="background:#fdecea;border-color:#f0c4bf"><b>تحميل الموديل متوقف على الصفحة العامة.</b> مراجعة الرخصة لسه مخلصتش، فالصفحة العامة مش بتنزّل الموديل لحد ما القرار يتاخد. فحص المتصفح فوق شغال عادي، والاختبار المحلي بيتعمل على الجهاز بره الصفحة دي.</div>
+<button id="bdl" disabled>نزّل الموديل (متوقف على الصفحة العامة)</button>
 <button id="b1" disabled>افتح الجلسة</button>
 <button id="b2" disabled>جرّب تشغيل دفعة واحدة</button>
 <button class="gh" id="bcopy">انسخ النتيجة</button>
@@ -157,6 +158,7 @@ function loadEngine() {
 let modelBuf = null;
 $('bdl').onclick = async () => {
   $('bdl').disabled = true;
+  if (!/[?&]local=1/.test(location.search)) { log('التحميل متوقف على الصفحة العامة لحد ما قرار الرخصة يتاخد.'); return; }
   try {
     await loadEngine();
     log('بنزّل الموديل…');
